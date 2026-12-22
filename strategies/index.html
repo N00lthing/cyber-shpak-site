@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Стратегії CS2: Кібер-Шпак</title>
+<meta name="description" content="Плани атаки, розстановка захисту і потрібні гранати на семи мапах CS2. Схеми з кроками українською.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2340D9">
+<link rel="icon" href="../img/cyber-shpak-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=Unbounded:wght@500..900&display=swap">
+<script src="../assets/theme.js?v=d9137aed"></script>
+<link rel="stylesheet" href="../assets/site.css?v=a0d9d054">
+<link rel="stylesheet" href="strategies.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">Перейти до змісту</a>
+
+<header class="head on-field" id="top">
+  <div class="wrap">
+    <a class="logo" href="../"><img src="../img/cyber-shpak-logo.svg" width="154" height="64" alt="Кібер-Шпак, на головну"></a>
+    <div class="bar">
+    <nav class="nav" id="nav" aria-label="Головне меню">
+      <a href="../">Турнір</a>
+      <a href="#nades-title">Гранати</a>
+      <a href="#practice">Як тренувати</a>
+      <a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord</a>
+    </nav>
+    <button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Темна тема" title="Увечері вмикається сама"><i></i><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></button>
+    <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Меню</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<section class="desk on-field" aria-labelledby="title">
+  <div class="wrap">
+    <div class="intro">
+      <h1 id="title">Стратегії на мапах CS2</h1>
+      <p>Обери мапу і план, а потім гортай кроки. На схемі видно, куди йти і куди кидати.</p>
+    </div>
+    <nav class="maps" id="maps" aria-label="Мапа"></nav>
+    <div class="play">
+      <div class="board">
+        <svg id="board" role="img" aria-labelledby="board-say"></svg>
+        <p id="board-say" class="sr"></p>
+        <ul class="key">
+          <li><i class="k-t"></i>Атака</li><li><i class="k-ct"></i>Захист</li>
+          <li><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#i-smoke"/></svg>Смок</li>
+          <li><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#i-fire"/></svg>Молотов</li>
+          <li><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#i-flash"/></svg>Флешка</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2 id="map-name"></h2>
+        <p id="map-about"></p>
+        <p id="map-rate" class="rate"></p>
+        <div class="plans" id="plans" role="group" aria-label="План"></div>
+        <p id="when" class="when"></p>
+        <ol class="walk" id="steps"></ol>
+        <div class="walk-nav"><button type="button" id="prev">Назад</button><button type="button" id="next">Далі</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="nades-title">
+  <div class="wrap">
+    <h2 id="nades-title">Гранати</h2>
+    <p class="lead">Почни з трьох перших. Натисни на гранату, щоб побачити її на схемі.</p>
+    <div class="nades" id="nades"></div>
+    <p class="note" id="links"></p>
+  </div>
+</section>
+
+<section class="band on-calm" id="practice" aria-labelledby="practice-title">
+  <div class="wrap practice">
+    <div>
+      <h2 id="practice-title">Як тренувати</h2>
+      <p class="lead">Для трьох гранат на мапу вистачить одного вечора.</p>
+    </div>
+    <ol>
+      <li><b>Запусти приватний матч</b>У консолі введи команди нижче. Вони вмикають нескінченні гранати і показ місця падіння.<code>sv_cheats 1<br>sv_infinite_ammo 1<br>sv_grenade_trajectory_prac_pipreview 1</code></li>
+      <li><b>Знайди точку прицілу</b>Відкрий розкидки на радарі: там показано, де стояти і куди цілитися.</li>
+      <li><b>Домовтеся, хто що кидає</b>У кожного з п’яти свої дві гранати. Смок зі спавну можна навести ще у фризтаймі.</li>
+      <li><b>Пройдіть план п’ятьма</b>Спершу без суперника, поки всі смоки не летітимуть одночасно.</li>
+    </ol>
+    <p class="fine">Схеми спрощені, тож місця на них приблизні. Плани зібрано з гайдів у грудні 2026, пул мап може змінитися після 11 січня. Після оновлень CS2 перевіряй розкидки в грі.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot on-field">
+  <div class="wrap">
+    <h2>Гра заради мети</h2>
+    <div class="links"><a class="btn" href="../">До турніру</a></div>
+    <div class="last">
+      <span>© 2027 Cyber Shpak. Rotaract Club Kharkiv Shpak.</span>
+      <nav aria-label="Посилання внизу"><a href="https://www.instagram.com/shpak.ua/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord</a></nav>
+    </div>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="i-smoke"><circle r="2.1" class="n-smoke"/><path d="M-1 .55a.65.65 0 0 1 .15-1.25 .95.95 0 0 1 1.75-.1A.72.72 0 0 1 1.05.55z" class="n-ink"/></g>
+  <g id="i-fire"><circle r="2.1" class="n-fire"/><path d="M0-1.35C.25-.6 1-.35 1 .4a1 1 0 0 1-2 0C-1 0-.75-.25-.6-.6c.2.25.35.3.45.3C-.2-.7-.2-1 0-1.35z" class="n-ink"/></g>
+  <g id="i-flash"><circle r="2.1" class="n-flash"/><path d="M.3-1.35-.85.25H-.1L-.3 1.35.85-.25H.1z" class="n-ink"/></g>
+</defs></svg>
+
+<script src="maps.js?v=1"></script>
+<script src="strategies.js?v=1"></script>
+</body>
+</html>

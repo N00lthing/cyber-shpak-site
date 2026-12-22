@@ -1,0 +1,150 @@
+/* Draws the board and the lists from MAPS (maps.js). The address keeps the map and the plan: #mirage or #mirage-2. */
+{
+const $ = id => document.getElementById(id), root = document.documentElement;
+const ICON = {smoke:'i-smoke', fire:'i-fire', flash:'i-flash'}, KIND = {smoke:'Смок', fire:'Молотов', flash:'Флешка'};
+root.classList.add('js', 'has-menu');
+
+let map, plan, step, picked;   // picked: a grenade opened from the list, shown alone
+
+/* ---------- Board ---------- */
+const shape = (s, cls) => {
+  if (s.includes(' ')) return `<polygon class="${cls}" points="${s}"/>`;
+  const [x, y, w, h] = s.split(',');
+  return `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+};
+function arrow(points){
+  const p = points.split(' ').map(a => a.split(',').map(Number)), [x, y] = p[p.length - 1], [u, v] = p[p.length - 2];
+  const turn = Math.atan2(y - v, x - u) * 180 / Math.PI;
+  return `<polyline class="route-back" points="${points}"/><polyline class="route" points="${points}"/><path class="tip" d="M1.9 0-1.2-1.7-.4 0-1.2 1.7z" transform="translate(${x} ${y}) rotate(${turn})"/>`;
+}
+const mark = (id, cls) => {
+  const n = map.nades[id], [x, y] = n[3];
+  return `<g class="nade ${cls}" data-nade="${id}" transform="translate(${x} ${y})"><title>${KIND[n[0]]}: ${n[2]}</title><circle class="hit" r="4"/><use href="#${ICON[n[0]]}"/><circle class="ring" r="2.8"/></g>`;
+};
+function flight(id){
+  const n = map.nades[id];
+  if (!n[4]) return '';
+  const [x, y] = n[3], [u, v] = n[4];
+  return `<path class="throw" d="M${u} ${v}Q${(x + u) / 2 + (y - v) * .12} ${(y + v) / 2 - (x - u) * .12} ${x} ${y}"/><circle class="stand" cx="${u}" cy="${v}" r="1"/>`;
+}
+function labels(taken){
+  const [, , w] = map.view, px = w / ($('board').clientWidth || 700), size = Math.min(13.5 * px, 3.6), out = [];
+  for (const [text, x, y] of map.labels){
+    const half = text.length * size * .29, box = [x - half, y - size * .6, x + half, y + size * .6];
+    if (taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
+    taken.push(box);
+    out.push(`<text class="label" x="${x}" y="${y}" font-size="${size.toFixed(2)}" stroke-width="${(size * .22).toFixed(2)}">${text}</text>`);
+  }
+  return out.join('');
+}
+function draw(){
+  const p = map.plans[plan], around = (x, y, r) => [x - r, y - r, x + r, y + r];
+  const taken = map.sites.map(([, x, y]) => around(x, y, 3));
+  let over = '';
+  if (picked){
+    over = flight(picked) + mark(picked, 'now');
+    taken.push(around(...map.nades[picked][3], 3));
+  } else {
+    const paths = {past:'', now:''}, dots = {past:'', now:''};
+    p.steps.slice(0, step + 1).forEach(([, nades, routes, men = []], i) => {
+      const t = i === step ? 'now' : 'past';
+      paths[t] += routes.map(arrow).join('');
+      dots[t] += men.map(([x, y]) => `<circle class="man" cx="${x}" cy="${y}" r="1.7"/>`).join('') + nades.map(id => (t === 'now' ? flight(id) : '') + mark(id, t)).join('');
+      men.forEach(([x, y]) => taken.push(around(x, y, 1.8)));
+      nades.forEach(id => taken.push(around(...map.nades[id][3], 2.6)));
+    });
+    over = `<g class="past">${paths.past}</g>${paths.now}${dots.past}${dots.now}`;
+  }
+  const b = $('board');
+  b.setAttribute('viewBox', map.view.join(' '));
+  b.innerHTML = `<g>${map.floor.map(s => shape(s, 'wall')).join('')}</g><g>${map.floor.map(s => shape(s, 'floor')).join('')}${(map.rooms || []).map(s => shape(s, 'room')).join('')}${(map.walls || []).map(s => `<polyline class="line" points="${s}"/>`).join('')}</g>`
+    + map.sites.map(([n, x, y]) => `<circle class="site" cx="${x}" cy="${y}" r="4"/><text class="site-name" x="${x}" y="${y}">${n}</text>`).join('')
+    + `<g class="${p.s}">${over}</g>` + labels(taken);
+  $('board-say').textContent = picked ? `${map.name}. ${KIND[map.nades[picked][0]]} ${map.nades[picked][2]}. ${map.nades[picked][6]}.` : `Схема ${map.name}. ${p.t}, крок ${step + 1}: ${p.steps[step][0]}`;
+}
+
+/* ---------- Text ---------- */
+function showPlan(){
+  const p = map.plans[plan];
+  [...$('plans').children].forEach((b, i) => b.setAttribute('aria-pressed', i === plan));
+  $('when').textContent = p.w;
+  $('steps').innerHTML = p.steps.map(([t], i) => `<li><button type="button" data-step="${i}">${t}</button></li>`).join('');
+  showStep();
+}
+function showStep(){
+  document.querySelectorAll('#steps button').forEach((b, i) => {
+    i === step && !picked ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
+    b.classList.toggle('later', i > step);
+  });
+  $('prev').disabled = step === 0;
+  $('next').disabled = step === map.plans[plan].steps.length - 1;
+  draw();
+}
+function showMap(){
+  document.title = `${map.name}: стратегії CS2, Кібер-Шпак`;
+  document.querySelectorAll('#maps a').forEach(a => {
+    const on = a.hash === '#' + map.id;
+    on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    if (on) $('maps').scrollLeft = a.offsetLeft - $('maps').clientWidth / 2 + a.clientWidth / 2;
+  });
+  $('map-name').textContent = map.name;
+  $('map-about').textContent = map.about + (map.note ? ' ' + map.note : '');
+  $('map-rate').textContent = map.ct ? `Захист виграє ${String(map.ct).replace('.', ',')}% раундів. Вибірка MetaBot: ${map.rounds.toLocaleString('uk')} раундів Premier і Competitive.` : 'Надійної статистики раундів для цієї мапи ще немає.';
+  $('plans').innerHTML = map.plans.map((p, i) => `<button type="button" data-plan="${i}" class="${p.s.toLowerCase()}">${p.t}</button>`).join('');
+  const row = id => {
+    const n = map.nades[id];
+    return `<button type="button" data-nade="${id}"><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#${ICON[n[0]]}"/></svg><span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${n[5] ? n[5] + '.' : 'Точного місця гайди не дають, кидай з підходу.'}</span></button>`;
+  };
+  const ids = [...map.first, ...Object.keys(map.nades).filter(k => !map.first.includes(k))];
+  $('nades-title').textContent = `Гранати на ${map.name}`;
+  $('nades').innerHTML = [['T', 'Атака'], ['CT', 'Захист']].map(([s, t]) => `<div><h3>${t}</h3>${ids.filter(k => map.nades[k][1] === s).map(row).join('')}</div>`).join('');
+  $('links').innerHTML = map.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('');
+}
+
+/* ---------- Choosing ---------- */
+function route(){
+  const [, id, n] = location.hash.match(/^#([a-z0-9]+)(?:-(\d))?$/) || [];
+  const found = MAPS.find(m => m.id === id);
+  if (!found && map) return;   // an ordinary link inside the page
+  const next = found || MAPS[0], changed = next !== map;
+  map = next;
+  plan = Math.min(Math.max((n || 1) - 1, 0), map.plans.length - 1);
+  step = 0; picked = null;
+  if (changed) showMap();
+  showPlan();
+}
+$('maps').innerHTML = MAPS.map(m => `<a href="#${m.id}">${m.name}</a>`).join('');
+$('plans').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  history.replaceState(null, '', `#${map.id}-${+b.dataset.plan + 1}`);
+  route();
+});
+const go = i => { step = i; picked = null; showStep(); };
+$('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.step); });
+$('prev').addEventListener('click', () => go(step - 1));
+$('next').addEventListener('click', () => go(step + 1));
+const pick = id => { picked = picked === id ? null : id; showStep(); };
+$('board').addEventListener('click', e => { const g = e.target.closest('[data-nade]'); if (g) pick(g.dataset.nade); });
+$('nades').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  picked = b.dataset.nade; showStep();
+  $('board').scrollIntoView({block:'center'});
+});
+addEventListener('hashchange', route);
+let width = 0;
+new ResizeObserver(() => { const w = $('board').clientWidth; if (w !== width){ width = w; draw(); } }).observe($('board'));
+
+/* ---------- Header ---------- */
+{
+  const b = $('theme'), show = () => b.setAttribute('aria-checked', root.dataset.theme === 'dark');
+  b.addEventListener('click', () => siteTheme.toggle());
+  document.addEventListener('themechange', show); show();
+  const m = $('menu'), n = $('nav'), set = o => { n.classList.toggle('open', o); m.setAttribute('aria-expanded', o); };
+  m.addEventListener('click', () => set(!n.classList.contains('open')));
+  document.addEventListener('click', e => { if (!m.contains(e.target) && (!n.contains(e.target) || e.target.closest('a'))) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); m.focus(); } });
+}
+route();
+}
