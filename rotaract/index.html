@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Кібер-Шпак: турнір з CS2 для ротаракт-клубів</title>
+<meta name="description" content="Благодійний турнір з CS2 для ротаракт-клубів України, 5–6 січня 2027. Збери п’ятірку, грай під іменем свого клубу. Вхід безкоштовний, донати йдуть на медичне обладнання для лікарень.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2340D9">
+<link rel="icon" href="../img/cyber-shpak-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=Unbounded:wght@500..900&display=swap">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Перейти до змісту</a>
+
+<header class="head on-field" id="top">
+  <div class="wrap">
+    <a class="logo" href="#top">
+      <img src="../img/cyber-shpak-logo.svg" width="154" height="64" alt="Кібер-Шпак">
+    </a>
+    <div class="bar">
+    <nav class="nav" id="nav" aria-label="Головне меню">
+      <a href="#enter">Як зіграти</a>
+      <a href="#prizes">Призи</a>
+      <a href="#format">Формат</a>
+      <a href="#charity">Фонд</a>
+      <a href="#entry">Донат</a>
+      <a href="#organizers">Організатори</a>
+      <a href="#faq">Питання</a>
+      <a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord</a>
+    </nav>
+    <button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Темна тема" title="Увечері вмикається сама"><i></i><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></button>
+    <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Меню</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="hero on-field" aria-label="Про турнір">
+  <div class="hero-top">
+  <div class="wrap hero-grid">
+    <h1>Турнір з CS2 для <em>ротаракт-клубів</em></h1>
+    <dl class="facts">
+      <div><dt>Ігрові дні</dt><dd>5–6 січня 2027</dd></div>
+      <div><dt>Реєстрація</dt><dd>до 3 січня</dd></div>
+      <div><dt>Вхід</dt><dd>Безкоштовний</dd></div>
+      <div><dt>Матчі</dt><dd>Сітка Bo1, фінал Bo3</dd></div>
+      <div><dt>Команда</dt><dd>5 гравців і до 1 запасного</dd></div>
+    </dl>
+    <div class="pitch">
+      <p><span class="wide-only">Збери п’ятірку і грай під іменем свого клубу. </span>Збираємо на медичне обладнання для лікарень. Донат за бажанням.</p>
+      <div class="links">
+        <a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Зареєструвати команду клубу</a>
+        <a class="wide-only" href="#charity">Куди йдуть донати</a>
+      </div>
+      <p class="solo">Немає п’ятірки? Реєструйся соло, і ми зберемо мікс-команду.</p>
+    </div>
+  </div>
+  <div class="arena" id="arena">
+    <canvas id="round" role="img" aria-label="Анімована мініатюра мапи Dust 2: дві команди по п’ять гравців розігрують атаки й рітейки на точках A і B."></canvas>
+  </div>
+  </div>
+  <div class="shelf key">
+    <div class="wrap">
+      <p><b>Dust 2 у мініатюрі</b><span id="round-say">Помаранчеві атакують, <span class="day">сині</span><span class="night">бірюзові</span> захищаються</span></p>
+      <div class="tools" id="round-tools" hidden><div class="plays" id="round-plays" role="group" aria-label="Обери розіграш"></div><button type="button" id="round-play">Пауза</button></div>
+      <p class="hint">Помаранчеві атакують, <span class="day">сині</span><span class="night">бірюзові</span> захищаються. Натисни на мапу, щоб кинути смок.</p>
+    </div>
+  </div>
+</section>
+
+<section class="prize on-field" aria-labelledby="prize-title">
+  <div class="wrap prize-grid">
+    <div class="prize-text">
+      <h2 id="prize-title">Приз: пластиковий ніж у натуральну величину</h2>
+      <p class="lead">По одному кожному з 5 переможців. Це копія, надрукована на 3D-принтері, а не скін у грі.</p>
+    </div>
+    <div class="stage" id="stage"><img id="poster" src="../img/knife-silver.webp" width="1230" height="650" loading="lazy" alt="3D-модель призу: пластикова копія карамбіта"></div>
+  </div>
+  <div class="shelf">
+    <div class="wrap">
+      <p><b>Підбери кольори</b>Тягни ніж, щоб покрутити.</p>
+      <fieldset id="blades" hidden><legend>Лезо: <output id="blade-name">Сріблястий</output></legend><div class="spools" style="--n:5;--m:5"></div></fieldset>
+      <fieldset id="handles" hidden><legend>Ручка: <output id="handle-name">Чорний</output></legend><div class="spools" style="--n:6;--m:6"></div></fieldset>
+    </div>
+  </div>
+</section>
+
+<section class="band on-field" id="enter">
+  <div class="wrap">
+    <div class="enter-head">
+      <h2>Як зіграти</h2>
+      <div class="links">
+        <a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Заповнити форму</a>
+        <a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Зайти в Discord</a>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><div class="layers" aria-hidden="true"><i></i></div><p>Збери 5 гравців і створи команду на FACEIT: члени клубу, друзі, будь-хто, з ким тобі кайфово грати.</p></li>
+      <li><div class="layers" aria-hidden="true"><i></i><i></i></div><p>До 3 січня заповни форму з назвою клубу.</p></li>
+      <li><div class="layers" aria-hidden="true"><i></i><i></i><i></i></div><p>Заходь у Discord, обирай CS2 і чекай на жеребкування. Усі новини турніру там.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="club" aria-labelledby="why">
+  <div class="wrap">
+    <h3 id="why">Навіщо грати клубом</h3>
+    <ul class="why">
+      <li><b>Грай за свій клуб</b>Твоя команда носить ім’я твого ротаракт-клубу в сітці турніру.</li>
+      <li><b>Знайомся з клубами з усієї України та Європи</b>Один Discord, нові друзі та ідеї для спільних проєктів.</li>
+      <li><b>Сервісний проєкт з дому</b>Після турніру буде звіт, яким можна поділитися з клубом.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band prizes" id="prizes">
+  <div class="wrap">
+    <h2>Перемагає команда.<br>Ніж отримує кожен</h2>
+    <p class="lead">Кожен переможець обирає улюблений ніж з CS2, колір леза і колір ручки. Ці п’ять для прикладу. Друкуємо на 3D-принтері в натуральну величину, кожен колір окремим пластиком, без фарбування.</p>
+    <ul class="rack" tabindex="0" aria-label="Приклади призових ножів">
+      <li style="--day:#9CCBFF;--day-ink:#0B1E5B;--night:#1E3A3F;--night-ink:#F2F4F8"><img src="../img/prize-karambit.webp" width="640" height="1493" alt="" loading="lazy"><b>Karambit</b>Помаранчевий, графітова ручка</li>
+      <li style="--day:#6A1B6B;--day-ink:#FFFFFF;--night:#5A2A14;--night-ink:#F2F4F8"><img src="../img/prize-butterfly.webp" width="640" height="1493" alt="" loading="lazy"><b>Butterfly</b>Бірюзовий, сіра ручка</li>
+      <li style="--day:#CBB9FF;--day-ink:#3F0713;--night:#C9CFDA;--night-ink:#0B0D12"><img src="../img/prize-m9.webp" width="640" height="1493" alt="" loading="lazy"><b>M9 Bayonet</b>Червоний, пісочна ручка</li>
+      <li style="--day:#FF8466;--day-ink:#2B0B4E;--night:#FF8A57;--night-ink:#0B0D12"><img src="../img/prize-skeleton.webp" width="640" height="1493" alt="" loading="lazy"><b>Skeleton</b>Фіолетовий, біла ручка</li>
+      <li style="--day:#1F7A5C;--day-ink:#FFFFFF;--night:#2B5E59;--night-ink:#FFFFFF"><img src="../img/prize-bowie.webp" width="640" height="1493" alt="" loading="lazy"><b>Bowie</b>Жовтий, графітова ручка</li>
+    </ul>
+    <p class="note">Це 3D-рендери, кольори на екрані приблизні.</p>
+    <p class="note models"><span>Моделі на MakerWorld:</span> <a href="https://makerworld.com/uk/models/1447183-karambit-knife-fidget-toy" target="_blank" rel="noopener noreferrer">Karambit</a> <a href="https://makerworld.com/uk/models/479134" target="_blank" rel="noopener noreferrer">Butterfly</a> <a href="https://makerworld.com/uk/models/1459985" target="_blank" rel="noopener noreferrer">M9 Bayonet</a></p>
+    <div class="more">
+      <div>
+        <h3>Як отримати свій ніж</h3>
+        <ol>
+          <li>Ваша п’ятірка перемагає в турнірі.</li>
+          <li>Кожен пише нам у <a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord</a>, який ніж і які кольори хоче.</li>
+          <li>Друкуємо і вручаємо максимум за пару тижнів після фіналу.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Ще для команди-переможця</h3>
+        <p>Безкоштовний вхід на наступний турнір для всієї п’ятірки і роль «First Ever Champions» у Discord. Вона буде тільки в цієї команди.</p>
+      </div>
+      <div>
+        <h3>Для MVP турніру</h3>
+        <p>Безкоштовне місце на основному Кібер-Шпак 2027 і роль «First Ever MVP» у Discord. Визначаємо за статистикою матчів на FACEIT, тож MVP може бути з будь-якої команди.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band on-field" id="format">
+  <div class="wrap format-grid">
+    <div>
+      <h2>Формат і дати</h2>
+      <p class="lead">Це пілот перед основним турніром Кібер-Шпак 2027. До 8 команд грають 5 на 5: п’ять основних гравців і до 1 запасного. Граємо на FACEIT, сервери EU, античит FACEIT обов’язковий. Матчі сітки Bo1, фінал Bo3.</p>
+      <dl class="dates">
+        <div><dt>3 січня</dt><dd>Кінець реєстрації</dd></div>
+        <div><dt>4 січня</dt><dd>Жеребкування сітки</dd></div>
+        <div><dt>5–6 січня</dt><dd>Ігрові дні та фінал<br>(час оголосимо)</dd></div>
+      </dl>
+    </div>
+    <!-- the bracket is one extruded strand that winds onto a spool at the final -->
+    <svg class="bracket" viewBox="-8 -4 700 392" aria-hidden="true">
+      <path d="M0 36H170V84H0M0 132H170V180H0M0 228H170V276H0M0 324H170V372H0M170 60H310V156H170M170 252H310V348H170M310 108H450V300H310M450 204H592"/>
+      <circle cx="636" cy="204" r="44"/><circle cx="636" cy="204" r="26"/>
+      <text x="-4" y="18">Твій клуб</text><text x="470" y="184">Фінал</text>
+    </svg>
+  </div>
+</section>
+
+<section class="band on-calm" id="charity">
+  <div class="wrap">
+    <div class="money">
+      <h2>Куди йдуть донати</h2>
+      <div>
+        <a class="fund" href="https://healthcare.prytulafoundation.org/?lang=uk" target="_blank" rel="noopener"><span class="plate"><img src="../img/logo-prytula-en.png" width="1200" height="418" alt=""></span><span><b>Гуманітарний фонд Сергія Притули</b>Благодійний партнер турніру</span></a>
+        <p>Усі донати йдуть на проєкт фонду <b>«Охорона здоров’я»</b>: медичне обладнання, медикаменти й вироби медичного призначення для лікарень та екстреної медицини. Фонд зареєстровано у 2023 році, він продовжує гуманітарний напрям відомого Благодійного фонду Сергія Притули й публікує результати за роками.</p>
+        <div class="links" style="margin-top:12px"><a href="https://healthcare.prytulafoundation.org/?lang=uk" target="_blank" rel="noopener">Сайт проєкту</a></div>
+      </div>
+    </div>
+    <div class="photos main">
+      <figure><img src="../img/fund-prytula.jpg" width="1400" height="933" alt="Бригада екстреної медичної допомоги біля швидкої з обладнанням від Фонду Сергія Притули" loading="lazy"><figcaption aria-hidden="true">Бригада екстреної медичної допомоги біля швидкої з обладнанням від Фонду Сергія Притули</figcaption></figure>
+      <figure><img src="../img/pf-nurse.jpg" width="1400" height="933" alt="Медсестра опікового відділення оглядає електродерматом, переданий фондом" loading="lazy"><figcaption aria-hidden="true">Медсестра опікового відділення оглядає електродерматом, переданий фондом</figcaption></figure>
+      <figure><img src="../img/fund-prytula-3.jpg" width="800" height="533" alt="Комп’ютерний томограф, який фонд передав лікарні в Харкові" loading="lazy"><figcaption aria-hidden="true">Комп’ютерний томограф, який фонд передав лікарні в Харкові</figcaption></figure>
+    </div>
+    <div class="results">
+      <div>
+        <h3>Підсумки проєкту «Охорона здоров’я» від початку</h3>
+        <p class="source">Дані зі <a href="https://healthcare.prytulafoundation.org/?lang=uk#results" target="_blank" rel="noopener">сторінки проєкту</a>.</p>
+      </div>
+      <div>
+        <dl class="totals">
+          <div><dt>200+</dt><dd>медичних закладів отримали обладнання й медикаменти.</dd></div>
+          <div><dt>626</dt><dd>одиниць медичного обладнання передано, зокрема апарати УЗД, монітори пацієнта й апарати ЕКГ.</dd></div>
+          <div><dt>601 580</dt><dd>одиниць медикаментів і медичних виробів передано.</dd></div>
+        </dl>
+        <div class="folds">
+          <details class="examples"><summary>Останні приклади</summary>
+            <ul>
+              <li><b>19</b> портативних апаратів УЗД Philips Lumify (близько 150 000 євро) для лікарень у семи областях, разом із Philips Foundation.</li>
+              <li><b>20</b> апаратів ЕКГ для екстреної медичної допомоги Сумської області вартістю 1,49 млн грн.</li>
+              <li><b>1,67 млн грн</b> коштувало обладнання для опікового відділення в Києві: 5 електродерматомів, 110 наборів лез і 3 генератори аерозолю.</li>
+              <li><b>4 750</b> пацієнтів прийняли мобільні медичні бригади фонду (HealthCar) у 2024 році.</li>
+            </ul>
+            <div class="photos">
+              <img src="../img/pf-lumify.jpg" width="1400" height="933" alt="Коробки з портативними УЗД-системами Philips Lumify біля входу до лікарні" loading="lazy">
+              <img src="../img/pf-pharmacy.jpg" width="1400" height="933" alt="Медикаменти й вироби медичного призначення від фонду та мережі аптек «Подорожник»" loading="lazy">
+              <img src="../img/fund-prytula-2.jpg" width="1000" height="666" alt="Хірург налаштовує безтіньову лампу в операційній" loading="lazy">
+            </div>
+          </details>
+          <details><summary>Результати за роками</summary>
+            <div class="scroll" tabindex="0" role="region" aria-label="Результати за роками">
+              <table>
+                <thead><tr><th scope="col">Рік</th><th scope="col">Медичні заклади</th><th scope="col">Одиниці обладнання</th><th scope="col">Медикаменти й вироби</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">2026</th><td>52</td><td>84</td><td>13 025</td></tr>
+                  <tr><th scope="row">2025</th><td>158</td><td>230</td><td>79 414</td></tr>
+                  <tr><th scope="row">2024</th><td>132</td><td>94</td><td>35 846</td></tr>
+                  <tr><th scope="row">2023</th><td>43</td><td>153</td><td>273 065</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band on-calm donate" id="entry">
+  <div class="wrap"><div>
+    <div>
+      <h2>Донат за бажанням</h2>
+      <p>Ми граємо заради мети, тож закликаємо кожного задонатити на медичне обладнання для лікарень: 50 гривень чи 5 000, вирішуєш ти. Гроші йдуть напряму на збір фонду, ми не беремо з них ні на призи, ні на організацію.</p>
+      <p>Поділись банкою зі своїм клубом. Після турніру покажемо, скільки зібрали разом.</p>
+      <div class="links"><a class="btn" href="https://send.monobank.ua/jar/qzAqZNYw6?a=500" target="_blank" rel="noopener">Задонатити в банку</a></div>
+    </div>
+    <div class="bank jar">
+      <h3>Банка збору в monobank</h3>
+      <dl>
+        <div><dt>Отримувач</dt><dd>Гуманітарний фонд Сергія Притули</dd></div>
+        <div><dt>Проєкт</dt><dd>«Охорона здоров’я»</dd></div>
+        <div><dt>Посилання на банку</dt><dd class="iban"><a href="https://send.monobank.ua/jar/qzAqZNYw6" target="_blank" rel="noopener" id="iban" data-copy="https://send.monobank.ua/jar/qzAqZNYw6">send.monobank.ua/jar/qzAqZNYw6</a><button type="button" class="copy" id="iban-copy" aria-label="Скопіювати посилання на банку">Скопіювати</button><span id="iban-said" role="status"></span></dd></div>
+      </dl>
+      <figure><img class="qr" src="../img/qr-monobank.svg" width="196" height="196" alt="QR-код банки збору" loading="lazy"><figcaption>Скануй телефоном</figcaption></figure>
+    </div>
+  </div></div>
+</section>
+
+<section class="band" id="organizers">
+  <div class="wrap">
+    <h2>Хто стоїть за турніром</h2>
+    <div class="orgs">
+      <div>
+        <span class="disc"><img src="../img/logo-shpak.png" width="720" height="594" alt="" loading="lazy"></span>
+        <div>
+          <h3>Rotaract Club Kharkiv Shpak</h3>
+          <p>Організатор. Ротаракт-клуб з Харкова в родині Rotary International. Проводимо Кібер-Шпак з 2023 року і поєднуємо ігри зі служінням.</p>
+          <div class="links"><a href="https://www.instagram.com/shpak.ua/" target="_blank" rel="noopener">Instagram @shpak.ua</a><a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord-сервер CyberShpak</a></div>
+        </div>
+      </div>
+      <div>
+        <span class="disc"><img class="square" src="../img/mark-prytula.png" width="419" height="418" alt="" loading="lazy"></span>
+        <div>
+          <h3>Гуманітарний фонд Сергія Притули</h3>
+          <p>Благодійний партнер. Усі донати турніру йдуть на його проєкт «Охорона здоров’я»: медичне обладнання для лікарень.</p>
+          <div class="links"><a href="https://healthcare.prytulafoundation.org/?lang=uk" target="_blank" rel="noopener">Сайт проєкту</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <h2>Часті питання</h2>
+    <div>
+      <details><summary>Чи всі гравці мають бути ротарактівцями?</summary><p>Ні. Команду реєструє ротаракт-клуб, але грати можуть і твої друзі, колеги чи тіммейти поза Ротарактом.</p></details>
+      <details><summary>У мене немає команди. Можна грати?</summary><p>Так. Зареєструйся соло, і ми зберемо мікс-команду.</p></details>
+      <details><summary>Чи треба платити за участь?</summary><p>Ні, вхід безкоштовний. Донат фонду за бажанням і в будь-якій сумі, але дуже чекаємо на нього.</p></details>
+      <details><summary>Чи можна зарахувати це як сервісний проєкт клубу?</summary><p>Так. Після турніру публікуємо загальну суму і звіт фонду, щоб було чим поділитися ним з клубом і дистриктом.</p></details>
+      <details><summary>Куди йдуть донати і як це перевірити?</summary><p>На медичний збір Гуманітарного фонду Сергія Притули. Після турніру публікуємо загальну суму і звіт фонду.</p></details>
+      <details><summary>Чому «Пілот»?</summary><p>Бо це тільки початок. Цієї зими чекай ще щось цікаве, і більше. Слідкуй за нашим Discord, щоб не пропустити.</p></details>
+      <details><summary>Хто організатор?</summary><p>Rotaract Club Kharkiv Shpak, молодіжна спільнота в межах Rotary International. Девіз: Service Above Self.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot on-field">
+  <div class="wrap">
+    <img class="flogo" src="../img/cyber-shpak-logo.svg" width="270" height="112" alt="" loading="lazy">
+    <h2>Реєстрація до 3 січня</h2>
+    <p class="slogan">Гра заради мети</p>
+    <div class="links"><a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Зареєструвати команду клубу</a></div>
+    <div class="last">
+      <span>© 2027 Cyber Shpak. Rotaract Club Kharkiv Shpak.</span>
+      <nav aria-label="Посилання внизу"><a href="https://www.instagram.com/shpak.ua/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord</a><a href="../">Сайт для всіх гравців</a><a href="../en/" hreflang="en" lang="en">English</a></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="pin off" id="pin"><a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Зареєструвати команду клубу</a></div>
+
+<script src="../assets/dust2.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
