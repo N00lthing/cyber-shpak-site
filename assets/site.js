@@ -380,6 +380,3 @@ if ('IntersectionObserver' in window) {
     navigator.clipboard.writeText(n.dataset.copy || n.textContent).then(() => { said.textContent = TEXT.copied; setTimeout(() => said.textContent = '', 1600); }, pick);
   });
 })();
-
-/* ---------- Phones: the Ukrainian pages' bracket has no-break spaces in its viewBox, so it is drawn cropped ---------- */
-if (matchMedia('(max-width:640px)').matches) document.querySelector('.bracket')?.setAttribute('viewBox', '-8 -4 700 392');
