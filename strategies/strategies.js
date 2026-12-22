@@ -4,7 +4,18 @@ const $ = id => document.getElementById(id), root = document.documentElement;
 const ICON = {smoke:'i-smoke', fire:'i-fire', flash:'i-flash'}, KIND = {smoke:'Смок', fire:'Молотов', flash:'Флешка'};
 root.classList.add('js', 'has-menu');
 
+// Videos stay on the authors' sites: we only link to the page of the exact throw.
+const SITE = {d:['DK Nades', (m, p) => `https://dknades.com/en/maps/${m}/nades/${p}`], c:['CS2Util', (m, p) => `https://www.cs2util.com/${m}/${p}`]};
+const video = id => {
+  const n = map.nades[id];
+  if (!n[7]) return '';
+  const [site, url] = SITE[n[7][0]];
+  return `<a class="video" href="${url(map.id, n[7].slice(2).replace('!', ''))}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>Відео<span class="sr">: ${KIND[n[0]]} ${n[2]},</span> <small>${site}</small></a>`;
+};
+
 let map, plan, step, picked;   // picked: a grenade opened from the list, shown alone
+
+const from = n => (n[5] ? n[5] + '.' : 'Точного місця гайди не дають, кидай з підходу.') + (n[7]?.endsWith('!') ? ' Відео зняте до змін мапи, перевір у грі.' : '');
 
 /* ---------- Board ---------- */
 const shape = (s, cls) => {
@@ -60,6 +71,7 @@ function draw(){
   b.innerHTML = `<g>${map.floor.map(s => shape(s, 'wall')).join('')}</g><g>${map.floor.map(s => shape(s, 'floor')).join('')}${(map.rooms || []).map(s => shape(s, 'room')).join('')}${(map.walls || []).map(s => `<polyline class="line" points="${s}"/>`).join('')}</g>`
     + map.sites.map(([n, x, y]) => `<circle class="site" cx="${x}" cy="${y}" r="4"/><text class="site-name" x="${x}" y="${y}">${n}</text>`).join('')
     + `<g class="${p.s}">${over}</g>` + labels(taken);
+  $('pick').innerHTML = picked ? `<p><b>${KIND[map.nades[picked][0]]}: ${map.nades[picked][2]}.</b> ${from(map.nades[picked])}</p>${video(picked)}` : '';
   $('board-say').textContent = picked ? `${map.name}. ${KIND[map.nades[picked][0]]} ${map.nades[picked][2]}. ${map.nades[picked][6]}.` : `Схема ${map.name}. ${p.t}, крок ${step + 1}: ${p.steps[step][0]}`;
 }
 
@@ -93,7 +105,7 @@ function showMap(){
   $('plans').innerHTML = map.plans.map((p, i) => `<button type="button" data-plan="${i}" class="${p.s.toLowerCase()}">${p.t}</button>`).join('');
   const row = id => {
     const n = map.nades[id];
-    return `<button type="button" data-nade="${id}"><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#${ICON[n[0]]}"/></svg><span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${n[5] ? n[5] + '.' : 'Точного місця гайди не дають, кидай з підходу.'}</span></button>`;
+    return `<div class="nade-row"><button type="button" data-nade="${id}"><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#${ICON[n[0]]}"/></svg><span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${from(n)}</span></button>${video(id)}</div>`;
   };
   const ids = [...map.first, ...Object.keys(map.nades).filter(k => !map.first.includes(k))];
   $('nades-title').textContent = `Гранати на ${map.name}`;
