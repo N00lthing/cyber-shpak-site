@@ -5,17 +5,20 @@ const TEXT = {
   en: {
     colour: name => name,
     knife: (blade, handle) => `3D model of the prize: a plastic karambit replica with ${/^[aeiou]/i.test(blade) ? 'an' : 'a'} ${blade.toLowerCase()} blade and a ${handle.toLowerCase()} handle`,
-    copied: 'Copied', byHand: 'Selected, copy it by hand'
+    copied: 'Copied', byHand: 'Selected, copy it by hand',
+    took: (side, site) => `${side} took ${site}`, won: side => `${side} win`
   },
   de: {
     colour: name => ({Silver:'Silber', White:'Weiß', Black:'Schwarz', Red:'Rot', Orange:'Orange', Yellow:'Gelb', Green:'Grün', Teal:'Türkis', 'Light blue':'Hellblau', Lilac:'Flieder', Graphite:'Graphit', Grey:'Grau', Sand:'Sand', Olive:'Oliv', Navy:'Marineblau'})[name],
     knife: (blade, handle) => `3D-Modell des Preises: Karambit-Replik aus Kunststoff. Klinge: ${blade}, Griff: ${handle}`,
-    copied: 'Kopiert', byHand: 'Markiert, bitte von Hand kopieren'
+    copied: 'Kopiert', byHand: 'Markiert, bitte von Hand kopieren',
+    took: (side, site) => `${side} holen ${site}`, won: side => `${side} gewinnen`
   },
   uk: {
     colour: name => ({Silver:'Сріблястий', White:'Білий', Black:'Чорний', Red:'Червоний', Orange:'Помаранчевий', Yellow:'Жовтий', Green:'Зелений', Teal:'Бірюзовий', 'Light blue':'Блакитний', Lilac:'Бузковий', Graphite:'Графітовий', Grey:'Сірий', Sand:'Пісочний', Olive:'Оливковий', Navy:'Темно-синій'})[name],
     knife: (blade, handle) => `3D-модель призу: пластикова копія карамбіта. Колір леза: ${blade.toLowerCase()}, колір ручки: ${handle.toLowerCase()}`,
-    copied: 'Скопійовано', byHand: 'Виділено, скопіюй вручну'
+    copied: 'Скопійовано', byHand: 'Виділено, скопіюй вручну',
+    took: (side, site) => `${side} взяли ${site}`, won: side => `${side} перемогли`
   }
 }[root.lang];
 const $ = id => document.getElementById(id);
@@ -198,6 +201,27 @@ shelf('handles', HANDLES, h => handle = h);
     k.setTransform(1,0,0,1,0,0); k.globalCompositeOperation = 'destination-in'; k.drawImage(m.mask, 0, 0);
     g.globalAlpha = show * .92; g.drawImage(m.o, m.x0 / dpr, m.y0 / dpr, m.o.width / dpr, m.o.height / dpr); g.globalAlpha = 1;
   }
+  /* Who took the site, and at the end who won the round: a tag that stands over the site */
+  const FACE = getComputedStyle(document.body).fontFamily;
+  function verdict(p, show){
+    const i = p.take.findLastIndex(k => t > k[0] + 1); if (i < 0) return;
+    const [t0, side] = p.take[i], last = i === p.take.length - 1, k = t - t0 - 1, fade = last ? show : Math.min(1, (2.8 - k) / .3);
+    if (fade <= 0) return;
+    const name = side === 't' ? 'T' : 'CT', text = last ? TEXT.won(name) : TEXT.took(name, p.site), size = Math.max(14, a * 3.1);
+    const [x, y, q] = V.site[p.site], cx = X(x + q / 2, y + q / 2), foot = Y(x + q / 2, y + q / 2, ground(x + q / 2, y + q / 2)) - a * big * 8.5;
+    g.font = `800 ${size}px ${FACE}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = g.measureText(text).width + size * 1.5, h = size * 1.9, tip = size * .5;
+    const beside = p.site === 'A';                           // A lies at the very top, so its tag stands in the empty corner to the left
+    const px = beside ? X(x, y) - a * 3 : cx, py = beside ? Math.max(h / 2 + 3, Y(x, y, ground(x + q / 2, y + q / 2)) - a * 4) : foot;   // where the tag points
+    const left = beside ? px - tip - w : Math.max(3, Math.min(view[0] - w - 3, cx - w / 2)), top = beside ? py - h / 2 : py - tip - h, pop = .7 + .3 * ease(k / .25);
+    g.save(); g.globalAlpha = fade * Math.min(1, k / .15); g.translate(px, py); g.scale(pop, pop); g.translate(-px, -py);
+    g.beginPath(); g.roundRect(left, top, w, h, h * .28);
+    if (beside){ g.moveTo(px - tip - 1, py - tip); g.lineTo(px, py); g.lineTo(px - tip - 1, py + tip); }
+    else { g.moveTo(px - tip, py - tip - 1); g.lineTo(px, py); g.lineTo(px + tip, py - tip - 1); }
+    g.closePath();
+    g.strokeStyle = '#fff'; g.lineWidth = Math.max(3, size * .26); g.lineJoin = 'round'; g.stroke(); g.fillStyle = TEAM[side][0]; g.fill();
+    g.fillStyle = side === 'c' && !night() ? '#fff' : '#0B0D12'; g.fillText(text, left + w / 2, top + h * .53); g.restore();
+  }
   const ease = k => 1 - (1 - Math.min(1, Math.max(0, k))) ** 3;
   function smoke(s){
     const k = clock - s.born, b = a * 5.2;
@@ -304,6 +328,7 @@ shelf('handles', HANDLES, h => handle = h);
     rings.forEach(([x, y, z, k, col]) => { g.globalAlpha = 1 - k / .6; g.strokeStyle = col; g.lineWidth = a * .85; g.beginPath(); g.arc(X(x, y), Y(x, y, z + 3), a * (2 + k * 12), 0, 7); g.stroke(); g.globalAlpha = 1; });
     p.flash.forEach(([t0, x, y]) => { const k = (t - t0) / .45; if (k < 0 || k > 1) return; const px = X(x, y), py = Y(x, y, ground(x, y) + 6); g.globalAlpha = 1 - k; g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 16; i++){ const r = a * (i % 2 ? 2.5 : 9.5) * (.4 + k), w = i * Math.PI / 8; g.lineTo(px + Math.cos(w) * r, py + Math.sin(w) * r); } g.fill(); g.globalAlpha = 1; });
     smokes.forEach(smoke);
+    verdict(p, show);
   }
   function step(dt){
     const p = PLAYS[n]; t += dt; clock += dt;
