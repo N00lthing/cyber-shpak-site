@@ -5,19 +5,12 @@ const TEXT = {
   en: {
     colour: name => name,
     knife: (blade, handle) => `3D model of the prize: a plastic karambit replica with ${/^[aeiou]/i.test(blade) ? 'an' : 'a'} ${blade.toLowerCase()} blade and a ${handle.toLowerCase()} handle`,
-    play: 'Play', pause: 'Pause', copied: 'Copied', byHand: 'Selected, copy it by hand',
-    plays: null   // the English names are in dust2.js
+    copied: 'Copied', byHand: 'Selected, copy it by hand'
   },
   uk: {
     colour: name => ({Silver:'Сріблястий', White:'Білий', Black:'Чорний', Red:'Червоний', Orange:'Помаранчевий', Yellow:'Жовтий', Green:'Зелений', Teal:'Бірюзовий', 'Light blue':'Блакитний', Lilac:'Бузковий', Graphite:'Графітовий', Grey:'Сірий', Sand:'Пісочний', Olive:'Оливковий', Navy:'Темно-синій'})[name],
     knife: (blade, handle) => `3D-модель призу: пластикова копія карамбіта. Колір леза: ${blade.toLowerCase()}, колір ручки: ${handle.toLowerCase()}`,
-    play: 'Продовжити', pause: 'Пауза', copied: 'Скопійовано', byHand: 'Виділено, скопіюй вручну',
-    plays: [
-      {name:'A через лонг', say:['Четверо йдуть на лонг, один тримає мід', 'Смоки закривають прохід і CT', 'По лонгу на A', 'Точку взято']},
-      {name:'Спліт A і рітейк', say:['Двоє йдуть на лонг, троє на шорт', 'Смоки падають на прохід і CT', 'Обидві групи разом заходять на A', 'Точку взято', 'Захист повертається через CT і шорт', 'Рітейк вдався']},
-      {name:'Пуш B', say:['Уся п’ятірка йде через тунелі', 'Смок на двері, потім флешка', 'Швидкий вихід із тунелю', 'Точку взято']},
-      {name:'Спліт B через мід і рітейк', say:['Троє в тунелях, двоє беруть мід', 'Смок відрізає CT', 'Одночасно з тунелів і через двері', 'Точку взято', 'Захист повертається через двері й тунелі', 'Рітейк вдався']}
-    ]
+    copied: 'Скопійовано', byHand: 'Виділено, скопіюй вручну'
   }
 }[root.lang];
 const $ = id => document.getElementById(id);
@@ -122,15 +115,14 @@ shelf('handles', HANDLES, h => handle = h);
 /* ---------- The miniature on the first screen ----------
    Dust 2 as a block model: the pictures are img/dust2.webp (day) and img/dust2-night.webp, and assets/dust2.js holds the routes,
    the sight lines and a depth map, so players pass behind walls and under short.
-   Runs only while it is on screen and not paused. */
+   Runs only while it is on screen; stands still for visitors who ask for less motion. */
 (function(){
   const M = window.DUST2;
-  TEXT.plays?.forEach((w, i) => { M.plays[i].name = w.name; M.plays[i].say.forEach((line, k) => { line[1] = w.say[k]; }); });
   const V = M.view, PLAYS = M.plays, SPEED = M.speed, LAND = .7, TAKE = 1.4;
   const TEAM = {t:['#FF5A1F','#C93A08'], c:null};
   const DEFEND = {light:['#2340D9','#142A9E','#4C69F2'], dark:['#3DD6C4','#14857A','#3DD6C4']};   // body, shadow, captured site
   const dress = () => { TEAM.c = DEFEND[night() ? 'dark' : 'light']; }; dress();
-  const cv = $('round'), g = cv.getContext('2d'), play = $('round-play');
+  const cv = $('round'), g = cv.getContext('2d');
   const sprite = document.createElement('canvas'), sg = sprite.getContext('2d', {willReadFrequently:true});
   let a = 1, dpr = 1, base = null, big = 1, view = [0, 0], depth = null, sight = null, masks = {};
 
@@ -285,7 +277,7 @@ shelf('handles', HANDLES, h => handle = h);
     if (e > 0 && e < .16){ const [x, y] = at(far); g.globalAlpha = 1 - e/.16; g.fillStyle = s.hit ? '#FFD84A' : '#F6E2B8'; for (let i = 0; i < 5; i++){ const w = i*1.26 + s.born*9, r = a*(.8 + e*16); g.beginPath(); g.arc(x + Math.cos(w)*r, y + Math.sin(w)*r*.7, a*.45, 0, 7); g.fill(); } g.globalAlpha = 1; }
   }
 
-  let n = 0, t = 0, clock = 0, smokes = [], thrown = 0, seen = false, paused = false, raf = 0, last = 0, said = '', shots = [], guns = new Map(), shotCount = 0;
+  let n = 0, t = 0, clock = 0, smokes = [], thrown = 0, seen = false, paused = false, raf = 0, last = 0, shots = [], guns = new Map(), shotCount = 0;
   function toss(x, y, z, who){
     const p = PLAYS[n], live = (who ? [who] : [...p.t]).filter(u => !(t > u.out)).map(u => where(u, t));
     const from = live.sort((p, q) => Math.hypot(p[0]-x, p[1]-y) - Math.hypot(q[0]-x, q[1]-y))[0] || [250, 820, 11, false];
@@ -312,15 +304,9 @@ shelf('handles', HANDLES, h => handle = h);
     const p = PLAYS[n]; t += dt; clock += dt;
     while (thrown < p.smoke.length && t > p.smoke[thrown][0]){ const [, x, y, who, side = 't'] = p.smoke[thrown++]; toss(x, y, ground(x, y), p[side][who]); }
     smokes = smokes.filter(s => clock - s.born < 6.3); shots = shots.filter(s => clock - s.born < .55); fight();
-    if (t >= p.end) choose((n + 1) % PLAYS.length);
-    tell();
+    if (t >= p.end) choose((n + 1) % PLAYS.length);   // the plays follow one another, round and round
   }
-  function tell(){
-    const line = PLAYS[n].say.filter(s => t >= s[0]).pop()[1];
-    if (line !== said) $('round-say').textContent = said = line;
-  }
-  const tabs = PLAYS.map((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.addEventListener('click', () => { choose(i); paused = false; label(); wake(); }); $('round-plays').append(b); return b; });
-  function choose(i){ n = i; t = 0; thrown = 0; smokes = []; shots = []; guns = new Map(); tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
+  function choose(i){ n = i; t = 0; thrown = 0; smokes = []; shots = []; guns = new Map(); }
   function frame(now){
     raf = 0;
     if (!seen || paused || document.hidden || !base){ last = 0; return; }
@@ -339,13 +325,11 @@ shelf('handles', HANDLES, h => handle = h);
     const c = base.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(picture, 0, 0, base.width, base.height);
     draw();
   }
-  const label = () => { play.textContent = paused ? TEXT.play : TEXT.pause; };
-  play.addEventListener('click', () => { paused = !paused; label(); wake(); });
   cv.addEventListener('click', e => {
     if (!base) return;
     const b = cv.getBoundingClientRect(), sx = e.clientX - b.left, sy = e.clientY - b.top, z = depthAt(sx, sy);
     if (z < -50) return;
-    toss(...unproject(sx, sy, z), z); if (paused){ paused = false; label(); } wake();
+    toss(...unproject(sx, sy, z), z); paused = false; wake();
   });
   /* one map picture per theme, each fetched only when it is needed */
   const MAPS = {light:BASE + 'img/dust2.webp', dark:BASE + 'img/dust2-night.webp'}, maps = {};
@@ -356,11 +340,11 @@ shelf('handles', HANDLES, h => handle = h);
     const was = night(), im = await scene().catch(() => null);
     if (im && was === night()){ picture = im; fit(); }
   });
-  choose(0); tell(); label();
+  choose(0);
   (async () => {
     [picture, depth, sight] = await Promise.all([scene(), pixels(M.depth, V.dw, V.dh), pixels(M.sight, M.sw, M.sh)]);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches){ paused = true; while (t < 12.1) step(.05); }   // a still from the first play
-    tell(); label(); $('round-tools').hidden = false; fit(); wake();
+    fit(); wake();
   })();
   new ResizeObserver(fit).observe(cv);
   document.fonts?.ready.then(fit);

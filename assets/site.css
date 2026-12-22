@@ -15,8 +15,6 @@
   --soft:#FFFFFF;
   --menu-bg:#111C5C;
   --menu-ink:#EEF1FF;
-  --on:#111C5C;         /* the chosen play */
-  --on-ink:#EEF1FF;
   --shade:rgba(11,30,91,.45);
 
   /* the charity part is quieter */
@@ -51,8 +49,6 @@
   --soft:#C9CFDA;
   --menu-bg:#262B36;
   --menu-ink:#F2F4F8;
-  --on:#FF6B2C;
-  --on-ink:#0B0D12;
   --shade:rgba(0,0,0,.7);
 
   --calm:#0F1A1C;
@@ -132,16 +128,6 @@ h1{font-size:clamp(2.55rem,5.5vw,5.4rem);font-weight:850;max-width:10.6em;positi
 @media(min-width:961px){.hero-grid{min-height:min(54.5vw,784px);align-content:start}}
 @media(min-width:961px) and (max-width:1380px){.arena{width:60vw}}
 .arena canvas{display:block;width:100%;aspect-ratio:var(--map);cursor:crosshair;touch-action:manipulation}
-.shelf.key .wrap{grid-template-columns:minmax(0,1fr) auto}
-.shelf.key p{grid-column:auto;max-width:none}
-.shelf.key .wrap{row-gap:8px}
-.key #round-say{display:block;min-height:1.45em}
-.key .tools,.key .plays{display:flex;flex-wrap:wrap;gap:8px}
-.shelf.key .hint{grid-column:1/-1}
-.key button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--on-ink)}
-.key button{min-height:44px;padding:0 18px;border:2px solid var(--text);border-radius:999px;background:none;color:inherit;font:700 1rem var(--body);cursor:pointer}
-@media(hover:hover){.key button:not([aria-pressed=true]):hover{background:var(--text);color:var(--paper)}}
-#round-play{min-width:92px}
 
 /* the knife, one step down the page */
 .prize{overflow:clip}
@@ -313,7 +299,6 @@ th:first-child{text-align:left}
 @media(max-width:1120px){
   .shelf .wrap{grid-template-columns:auto auto;justify-content:space-between}
   .shelf p{grid-column:1/-1;max-width:none}
-  .shelf.key .wrap{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:960px){
   .has-menu .menu{display:inline-flex}
@@ -333,7 +318,6 @@ th:first-child{text-align:left}
   .hero h1,.pitch,.facts{margin-inline:var(--gutter)}
   .facts{order:1;align-self:stretch;margin-top:22px}   /* dates and format come before the map */
   .arena{order:2}
-  .shelf{order:3}
   .rack{grid-template-columns:repeat(5,minmax(200px,44vw));overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter);padding-bottom:12px}
   .rack li{scroll-snap-align:start}
   .rack img{height:380px}
@@ -352,10 +336,7 @@ th:first-child{text-align:left}
   .wide-only,.links a.wide-only{display:none}
   .shelf .wrap{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding-block:14px 24px}
   .shelf p{order:3}
-  .shelf.key p:not(.hint){order:0}
   .arena{margin-block:20px 16px}
-  .key .plays button{flex:1 1 40%}
-  .key .tools{flex-direction:column}
   .spools{grid-template-columns:repeat(var(--m),1fr)}
   .spool{width:100%}
   .spool i{width:40px;height:40px}
