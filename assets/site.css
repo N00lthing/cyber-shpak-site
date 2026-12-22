@@ -394,6 +394,23 @@ h1 em{font-style:normal;color:var(--accent)}
 [data-theme=dark] .theme i{transform:translateX(32px)}
 :root:not([data-theme=dark]) .theme .sun,[data-theme=dark] .theme .moon{color:var(--cta-ink)}
 :root:not([data-theme=dark]) .night,[data-theme=dark] .day{display:none}
+
+/* ---------- Language menu of the Rotaract site ---------- */
+.lang{position:relative;flex:none}
+.lang summary{justify-content:center;min-width:52px;min-height:44px;padding:0 10px;border:2px solid currentColor;border-radius:999px;font-size:1rem}
+.lang summary::after{content:none}
+.lang div{position:absolute;z-index:30;right:0;top:52px;display:grid;min-width:170px;padding:8px 18px;border-radius:10px;background:var(--menu-bg);color:var(--menu-ink)}
+.lang a{display:flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.lang a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.lang [aria-current]{font-weight:800}
+.lang [aria-current]::after{content:"";width:8px;height:8px;margin-left:10px;border-radius:50%;background:currentColor}
+@media(max-width:480px){.lang div{right:auto;left:0}}
+@media(max-width:1300px) and (min-width:961px){.bar:has(.lang) .nav{gap:0 14px}.bar:has(.lang) .nav a{font-size:.94rem}}
+@media(max-width:480px){.bar:has(.lang){gap:8px}.bar:has(.lang) .menu{gap:0;padding:0 12px;font-size:0}.head .wrap:has(.lang){gap:12px}}   /* three buttons: the menu keeps only its icon */
+@media(max-width:350px){.bar:has(.lang) .menu svg{display:block}.head .wrap:has(.lang) .logo img{width:86px}}
+/* German: a longer headline, set a little smaller so the club's name stays on one line */
+:lang(de) h1 em{white-space:nowrap}
+@media(min-width:961px){:lang(de) h1{font-size:min(4.7vw,4.6rem);max-width:12.6em}}
 @media(max-width:400px){.menu{padding:0 14px}}
 @media(max-width:350px){.menu svg{display:none}.bar{gap:8px}.head .wrap{gap:12px}.logo img{width:104px}}
 @media(prefers-reduced-motion:reduce){.theme i{transition:none}}

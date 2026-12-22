@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Cyber Shpak: CS2-Turnier für den guten Zweck</title>
+<meta name="description" content="Kostenloses CS2-Benefizturnier für Rotaract Clubs am 5. und 6. Januar 2027. Stellt ein Fünferteam zusammen, tretet unter dem Namen eures Clubs an und helft, Geld für medizinische Geräte für Krankenhäuser in der Ukraine zu sammeln.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2340D9">
+<link rel="alternate" hreflang="uk" href="https://n00lthing.github.io/cyber-shpak-site/rotaract/">
+<link rel="alternate" hreflang="de" href="https://n00lthing.github.io/cyber-shpak-site/rotaract/de/">
+<link rel="alternate" hreflang="en" href="https://n00lthing.github.io/cyber-shpak-site/rotaract/en/">
+<link rel="alternate" hreflang="x-default" href="https://n00lthing.github.io/cyber-shpak-site/rotaract/en/">
+<link rel="icon" href="../../img/cyber-shpak-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&family=Hanken+Grotesk:wght@400..800&display=swap">
+<script src="../../assets/lang.js?v=2df8bde2"></script>
+<script src="../../assets/theme.js?v=d9137aed"></script>
+<link rel="stylesheet" href="../../assets/site.css?v=908b92f9">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="head on-field" id="top">
+  <div class="wrap">
+    <a class="logo" href="#top">
+      <img src="../../img/cyber-shpak-logo.svg" width="154" height="64" alt="Cyber Shpak">
+    </a>
+    <div class="bar">
+    <nav class="nav" id="nav" aria-label="Hauptmenü">
+      <a href="#enter">Mitmachen</a>
+      <a href="#prizes">Preise</a>
+      <a href="#format">Ablauf</a>
+      <a href="#charity">Stiftung</a>
+      <a href="#entry">Spenden</a>
+      <a href="#organizers">Team</a>
+      <a href="#faq">Fragen</a>
+      <a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord</a>
+    </nav>
+    <details class="lang"><summary aria-label="Sprache: DE">DE</summary><div><a href="../?lang=uk" hreflang="uk" lang="uk" data-lang="uk">Українська</a><a href="./" hreflang="de" lang="de" data-lang="de" aria-current="true">Deutsch</a><a href="../en/" hreflang="en" lang="en" data-lang="en">English</a></div></details>
+    <button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Dunkles Design" title="Schaltet sich abends von selbst ein"><i></i><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></button>
+    <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Menü</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="hero on-field" aria-label="Das Turnier im Überblick">
+  <div class="hero-top">
+  <div class="wrap hero-grid">
+    <h1>CS2-Turnier für den guten Zweck von <em>Kharkiv Shpak</em></h1>
+    <dl class="facts">
+      <div><dt>Spieltage</dt><dd>5.–6. Januar 2027</dd></div>
+      <div><dt>Anmeldung</dt><dd>bis 3. Januar</dd></div>
+      <div><dt>Teilnahme</dt><dd>Kostenlos</dd></div>
+      <div><dt>Matches</dt><dd>Bo1, Finale Bo3</dd></div>
+      <div><dt>Team</dt><dd>5 Spieler, max. 1 Ersatz</dd></div>
+    </dl>
+    <div class="pitch">
+      <p><span class="wide-only">Stellt ein Fünferteam zusammen und tretet unter dem Namen eures Clubs an. </span>Wir sammeln Geld für medizinische Geräte für Krankenhäuser in der Ukraine. Spenden ist freiwillig.</p>
+      <div class="links">
+        <a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Team anmelden</a>
+        <a class="wide-only" href="#charity">Wohin die Spenden gehen</a>
+      </div>
+      <p class="solo">Ihr seid keine fünf? Meldet euch einzeln an, wir stellen ein gemischtes Team zusammen.</p>
+    </div>
+  </div>
+  <div class="arena" id="arena">
+    <canvas id="round" role="img" aria-label="Animierte Miniatur der Karte Dust 2: Zwei Fünferteams spielen Angriffe und Rückeroberungen auf den Punkten A und B."></canvas>
+  </div>
+  </div>
+</section>
+
+<section class="prize on-field" aria-labelledby="prize-title">
+  <div class="wrap prize-grid">
+    <div class="prize-text">
+      <h2 id="prize-title">Der Preis: ein Messer aus dem 3D&#8209;Drucker, in Originalgröße</h2>
+      <p class="lead">Eins für jeden der 5 Gewinner. Eine Replik aus Kunststoff zum Anfassen, kein Skin im Spiel.</p>
+    </div>
+    <div class="stage" id="stage"><img id="poster" src="../../img/knife-silver.webp" width="1230" height="650" loading="lazy" alt="3D-Modell des Preises: Karambit-Replik aus Kunststoff. Klinge: Silber, Griff: Schwarz"></div>
+  </div>
+  <div class="shelf">
+    <div class="wrap">
+      <p><b>Farben ausprobieren</b>Zieht am Messer, um es zu drehen.</p>
+      <fieldset id="blades" hidden><legend>Klinge: <output id="blade-name">Silber</output></legend><div class="spools" style="--n:5;--m:5"></div></fieldset>
+      <fieldset id="handles" hidden><legend>Griff: <output id="handle-name">Schwarz</output></legend><div class="spools" style="--n:6;--m:6"></div></fieldset>
+    </div>
+  </div>
+</section>
+
+<section class="band on-field" id="enter">
+  <div class="wrap">
+    <div class="enter-head">
+      <h2>So macht ihr mit</h2>
+      <div class="links">
+        <a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Zum Formular</a>
+        <a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Zum Discord</a>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><div class="layers" aria-hidden="true"><i></i></div><p><span>Findet 5 Spieler und gründet ein Team auf FACEIT<span class="wide-only">: Clubmitglieder, Freunde, alle, mit denen ihr gern spielt</span>.</span></p></li>
+      <li><div class="layers" aria-hidden="true"><i></i><i></i></div><p>Füllt bis zum 3. Januar das Formular mit eurem Clubnamen aus (auf Englisch).</p></li>
+      <li><div class="layers" aria-hidden="true"><i></i><i></i><i></i></div><p><span>Kommt auf den Discord, wählt English und CS2 und wartet auf die Auslosung.<span class="wide-only"> Dort stehen alle Neuigkeiten zum Turnier.</span></span></p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="club" aria-labelledby="why">
+  <div class="wrap">
+    <h3 id="why">Warum als Club spielen</h3>
+    <ul class="why">
+      <li><b>Spielt für euren Club</b><span class="wide-only">Euer Team steht mit dem Namen eures Rotaract Clubs im Turnierbaum.</span></li>
+      <li><b>Lernt Clubs aus ganz Europa kennen</b><span class="wide-only">Ein Discord, englische Kanäle, neue Freunde für gemeinsame Projekte.</span></li>
+      <li><b>Konkrete Hilfe für die Ukraine</b><span class="wide-only">Ein Hilfsprojekt, bei dem ihr von zu Hause mitmacht, mit einem Bericht für euren Club.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band prizes" id="prizes">
+  <div class="wrap">
+    <h2>Gewinnt ihr, bekommt jeder von euch ein Messer</h2>
+    <p class="lead">Jeder Gewinner wählt sein Lieblingsmesser aus CS2 und die Farben von Klinge und Griff.<span class="wide-only"> Diese fünf sind Beispiele. Wir drucken es in Originalgröße aus Kunststoff, jede Farbe mit eigenem Filament.</span></p>
+    <ul class="rack" tabindex="0" aria-label="Beispiele für die Messer">
+      <li style="--day:#9CCBFF;--day-ink:#0B1E5B;--night:#1E3A3F;--night-ink:#F2F4F8"><img src="../../img/prize-karambit.webp" width="640" height="1493" alt="" loading="lazy"><b>Karambit</b>Orange, Griff Graphit</li>
+      <li style="--day:#6A1B6B;--day-ink:#FFFFFF;--night:#5A2A14;--night-ink:#F2F4F8"><img src="../../img/prize-butterfly.webp" width="640" height="1493" alt="" loading="lazy"><b>Butterfly</b>Türkis, Griff Grau</li>
+      <li style="--day:#CBB9FF;--day-ink:#3F0713;--night:#C9CFDA;--night-ink:#0B0D12"><img src="../../img/prize-m9.webp" width="640" height="1493" alt="" loading="lazy"><b>M9 Bayonet</b>Rot, Griff Sand</li>
+      <li style="--day:#FF8466;--day-ink:#2B0B4E;--night:#FF8A57;--night-ink:#0B0D12"><img src="../../img/prize-skeleton.webp" width="640" height="1493" alt="" loading="lazy"><b>Skeleton</b>Lila, Griff Weiß</li>
+      <li style="--day:#1F7A5C;--day-ink:#FFFFFF;--night:#2B5E59;--night-ink:#FFFFFF"><img src="../../img/prize-bowie.webp" width="640" height="1493" alt="" loading="lazy"><b>Bowie</b>Gelb, Griff Graphit</li>
+    </ul>
+    <p class="note wide-only">3D-Renderings, die Farben können in echt leicht abweichen.</p>
+    <p class="note models"><span>Modelle auf MakerWorld:</span> <a href="https://makerworld.com/en/models/1447183-karambit-knife-fidget-toy" target="_blank" rel="noopener noreferrer">Karambit</a> <a href="https://makerworld.com/en/models/479134" target="_blank" rel="noopener noreferrer">Butterfly</a> <a href="https://makerworld.com/en/models/1459985" target="_blank" rel="noopener noreferrer">M9 Bayonet</a></p>
+    <div class="more">
+      <div class="wide-only">
+        <h3>So kommt ihr an euer Messer</h3>
+        <ol>
+          <li>Euer Team gewinnt das Turnier.</li>
+          <li>Jeder schreibt uns auf <a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord</a>, welches Messer und welche Farben es sein sollen.</li>
+          <li>Wir drucken die Messer und übergeben sie spätestens ein paar Wochen nach dem Finale.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Außerdem für das Siegerteam</h3>
+        <p>Freie Teilnahme am nächsten Turnier für alle fünf und die Discord-Rolle „First Ever Champions“<span class="wide-only">, die nur dieses Team je haben wird</span>.</p>
+      </div>
+      <div>
+        <h3>Für den MVP des Turniers</h3>
+        <p>Ein freier Platz beim Hauptturnier Cyber Shpak 2027 und die Discord-Rolle „First Ever MVP“.<span class="wide-only"> Es entscheidet die FACEIT-Statistik, der MVP kann also aus jedem Team kommen.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band on-field" id="format">
+  <div class="wrap format-grid">
+    <div>
+      <h2>Ablauf und Termine</h2>
+      <p class="lead"><span class="wide-only">Das ist unser Pilotturnier vor dem großen Cyber Shpak 2027. Bis zu 8 Teams spielen 5 gegen 5, jeweils mit 5 Spielern und höchstens 1 Ersatzspieler. </span>Wir spielen auf FACEIT, auf EU-Servern. Der FACEIT Anti-Cheat ist Pflicht.<span class="wide-only"> Alle Matches sind Bo1, das Finale ist Bo3.</span></p>
+      <dl class="dates">
+        <div><dt>3. Januar</dt><dd>Anmeldeschluss</dd></div>
+        <div><dt>4. Januar</dt><dd>Auslosung</dd></div>
+        <div><dt>5.–6. Januar</dt><dd>Spieltage und Finale<br>(Uhrzeiten folgen)</dd></div>
+      </dl>
+    </div>
+    <!-- the bracket is one extruded strand that winds onto a spool at the final -->
+    <svg class="bracket" viewBox="-8 -4 700 392" aria-hidden="true">
+      <path d="M0 36H170V84H0M0 132H170V180H0M0 228H170V276H0M0 324H170V372H0M170 60H310V156H170M170 252H310V348H170M310 108H450V300H310M450 204H592"/>
+      <circle cx="636" cy="204" r="44"/><circle cx="636" cy="204" r="26"/>
+      <text x="-4" y="18">Euer Club</text><text x="470" y="184">Finale</text>
+    </svg>
+  </div>
+</section>
+
+<section class="band on-calm" id="charity">
+  <div class="wrap">
+    <div class="money">
+      <h2>Wohin die Spenden gehen</h2>
+      <div>
+        <a class="fund" href="https://healthcare.prytulafoundation.org/?lang=en" target="_blank" rel="noopener"><span class="plate"><img src="../../img/logo-prytula-en.png" width="1200" height="418" alt=""></span><span><b>Serhiy Prytula Humanitarian Foundation</b>Spendenpartner des Turniers</span></a>
+        <p>Alle Spenden gehen an das Projekt <b>Healthcare</b> der Stiftung: Geräte, Medikamente und medizinisches Material für Krankenhäuser und Rettungsteams in der Ukraine. Die Stiftung wurde 2023 eingetragen, führt die humanitäre Arbeit der bekannten Serhiy Prytula Charity Foundation fort und veröffentlicht ihre Ergebnisse nach Jahren.</p>
+        <div class="links" style="margin-top:12px"><a href="https://healthcare.prytulafoundation.org/?lang=en" target="_blank" rel="noopener">Zur Projektseite (Englisch)</a></div>
+      </div>
+    </div>
+    <div class="photos main">
+      <figure><img src="../../img/fund-prytula.jpg" width="1400" height="933" alt="Ein Rettungsteam neben einem Rettungswagen mit Ausrüstung der Serhiy Prytula Foundation" loading="lazy"><figcaption aria-hidden="true">Ein Rettungsteam neben einem Rettungswagen mit Ausrüstung der Serhiy Prytula Foundation</figcaption></figure>
+      <figure><img src="../../img/pf-nurse.jpg" width="1400" height="933" alt="Eine Pflegekraft der Verbrennungsstation prüft ein elektrisches Dermatom, das die Stiftung gespendet hat" loading="lazy"><figcaption aria-hidden="true">Eine Pflegekraft der Verbrennungsstation prüft ein elektrisches Dermatom, das die Stiftung gespendet hat</figcaption></figure>
+      <figure><img src="../../img/fund-prytula-3.jpg" width="800" height="533" alt="Ein Computertomograf, den die Stiftung einem Krankenhaus in Charkiw gespendet hat" loading="lazy"><figcaption aria-hidden="true">Ein Computertomograf, den die Stiftung einem Krankenhaus in Charkiw gespendet hat</figcaption></figure>
+    </div>
+    <div class="results">
+      <div>
+        <h3>Das Projekt Healthcare seit dem Start</h3>
+        <p class="source">Zahlen von der <a href="https://healthcare.prytulafoundation.org/?lang=en#results" target="_blank" rel="noopener">Projektseite</a> der Stiftung.</p>
+      </div>
+      <div>
+        <dl class="totals">
+          <div><dt>200+</dt><dd>medizinische Einrichtungen haben Geräte und Material erhalten.</dd></div>
+          <div><dt>626</dt><dd>medizinische Geräte übergeben, darunter Ultraschallgeräte, Patientenmonitore und EKG-Geräte.</dd></div>
+          <div><dt>601.580</dt><dd>Einheiten Medikamente und medizinisches Material übergeben.</dd></div>
+        </dl>
+        <div class="folds">
+          <details class="examples"><summary>Aktuelle Beispiele</summary>
+            <ul>
+              <li><b>19</b> tragbare Ultraschallgeräte (Philips Lumify, rund 150.000 €) für Krankenhäuser in sieben Regionen, gemeinsam mit der Philips Foundation.</li>
+              <li><b>20</b> EKG-Geräte für den Rettungsdienst der Region Sumy im Wert von 1,49 Mio. Hrywnja.</li>
+              <li><b>1,67 Mio. Hrywnja</b> kostete die Ausstattung einer Verbrennungsstation in Kyjiw: 5 elektrische Dermatome, 110 Klingensets und 3 Aerosolgeneratoren.</li>
+              <li><b>4.750</b> Patienten haben die mobilen Ärzteteams der Stiftung (HealthCar) 2024 versorgt.</li>
+            </ul>
+            <div class="photos">
+              <img src="../../img/pf-lumify.jpg" width="1400" height="933" alt="Kartons mit tragbaren Ultraschallgeräten Philips Lumify am Eingang eines Krankenhauses" loading="lazy">
+              <img src="../../img/pf-pharmacy.jpg" width="1400" height="933" alt="Kartons mit Medikamenten und medizinischem Material von der Stiftung und der Apothekenkette Podorozhnyk" loading="lazy">
+              <img src="../../img/fund-prytula-2.jpg" width="1000" height="666" alt="Im Operationssaal wird eine OP-Leuchte eingestellt" loading="lazy">
+            </div>
+          </details>
+          <details><summary>Ergebnisse nach Jahren</summary>
+            <div class="scroll" tabindex="0" role="region" aria-label="Ergebnisse nach Jahren">
+              <table>
+                <thead><tr><th scope="col">Jahr</th><th scope="col">Einrichtungen</th><th scope="col">Geräte</th><th scope="col">Medikamente und Material</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">2026</th><td>52</td><td>84</td><td>13.025</td></tr>
+                  <tr><th scope="row">2025</th><td>158</td><td>230</td><td>79.414</td></tr>
+                  <tr><th scope="row">2024</th><td>132</td><td>94</td><td>35.846</td></tr>
+                  <tr><th scope="row">2023</th><td>43</td><td>153</td><td>273.065</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band on-calm donate" id="entry">
+  <div class="wrap"><div>
+    <div>
+      <h2>Spendet, wenn ihr könnt</h2>
+      <p>Wir bitten jedes Team um eine Spende in beliebiger Höhe für das Projekt Healthcare, per Karte oder SWIFT direkt auf der Website der Stiftung. Für Preise oder Organisation behalten wir keinen Cent.</p>
+      <p>Teilt den Link mit eurem Club. Nach dem Turnier veröffentlichen wir, wie viel zusammengekommen ist.</p>
+      <div class="links"><a class="btn" href="https://healthcare.prytulafoundation.org/?lang=en#support" target="_blank" rel="noopener">Per Karte oder SWIFT spenden</a><a href="https://send.monobank.ua/jar/qzAqZNYw6" target="_blank" rel="noopener">Aus der Ukraine: monobank</a></div>
+    </div>
+    <div class="bank">
+      <h3>Überweisung aus dem Ausland (SWIFT)</h3>
+      <dl>
+        <div><dt>Empfänger</dt><dd>Serhiy Prytula Humanitarian Foundation</dd></div>
+        <div><dt>Bank des Empfängers</dt><dd>JSB «UKRGASBANK»</dd></div>
+        <div><dt>SWIFT-Code</dt><dd>UGASUAUK</dd></div>
+        <div><dt>Verwendungszweck</dt><dd>Charitable donation for mobile healthcare</dd></div>
+        <div><dt>Konto (IBAN) für USD, EUR, PLN, GBP, CZK, CAD, CNY, CHF, JPY</dt><dd class="iban"><span id="iban">UA153204780000026004924942305</span><button type="button" class="copy" id="iban-copy" aria-label="IBAN kopieren">Kopieren</button><span id="iban-said" role="status"></span></dd></div>
+      </dl>
+    </div>
+  </div></div>
+</section>
+
+<section class="band" id="organizers">
+  <div class="wrap">
+    <h2>Wer hinter dem Turnier steht</h2>
+    <div class="orgs">
+      <div>
+        <span class="disc"><img src="../../img/logo-shpak.png" width="720" height="594" alt="" loading="lazy"></span>
+        <div>
+          <h3>Rotaract Club Kharkiv Shpak</h3>
+          <p>Gastgeber. Ein Rotaract Club aus Charkiw in der Ukraine, Teil der Familie von Rotary International. Seit 2023 verbindet er mit Cyber Shpak Gaming und soziales Engagement.</p>
+          <div class="links"><a href="https://www.instagram.com/shpak.ua/" target="_blank" rel="noopener">Instagram @shpak.ua</a><a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord-Server CyberShpak</a></div>
+        </div>
+      </div>
+      <div>
+        <span class="disc"><img class="square" src="../../img/mark-prytula.png" width="419" height="418" alt="" loading="lazy"></span>
+        <div>
+          <h3>Serhiy Prytula Humanitarian Foundation</h3>
+          <p>Spendenpartner. Jede Spende aus dem Turnier geht an das Projekt Healthcare: medizinische Geräte für Krankenhäuser.</p>
+          <div class="links"><a href="https://healthcare.prytulafoundation.org/?lang=en" target="_blank" rel="noopener">Zur Projektseite (Englisch)</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <h2>Fragen</h2>
+    <div>
+      <details><summary>Müssen alle Spieler bei Rotaract sein?</summary><p>Nein. Die Teams stellen Rotaract Clubs, aber auch Freunde, Kollegen und Mitspieler von außerhalb sind willkommen.</p></details>
+      <details><summary>Ich habe kein Team. Kann ich trotzdem mitspielen?</summary><p>Ja. Melde dich einzeln an, und wir nehmen dich in ein gemischtes Team auf.</p></details>
+      <details><summary>Kostet die Teilnahme etwas?</summary><p>Nein, die Teilnahme ist kostenlos. Spenden an die Stiftung sind freiwillig und jeder Betrag hilft. Wir würden uns sehr darüber freuen.</p></details>
+      <details><summary>Zählt das für unseren Club als Hilfsprojekt?</summary><p>Ja. Nach dem Turnier veröffentlichen wir die Spendensumme und den Bericht der Stiftung. Beides könnt ihr mit eurem Club und Distrikt teilen.</p></details>
+      <details><summary>Warum „Pilotturnier“?</summary><p>Weil das erst der Anfang ist. Noch in diesem Winter kommt etwas Größeres und Spannenderes. Auf unserem Discord verpasst ihr nichts.</p></details>
+      <details><summary>Wer organisiert das Turnier?</summary><p>Der Rotaract Club Kharkiv Shpak aus der Ukraine, Teil der Familie von Rotary International.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot on-field">
+  <div class="wrap">
+    <img class="flogo" src="../../img/cyber-shpak-logo.svg" width="270" height="112" alt="" loading="lazy">
+    <h2>Anmeldung bis 3. Januar</h2>
+    <p class="slogan">Spielen für den guten Zweck</p>
+    <div class="links"><a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Team anmelden</a></div>
+    <div class="last">
+      <span>© 2027 Cyber Shpak. Rotaract Club Kharkiv Shpak, Ukraine.</span>
+      <nav aria-label="Links unten"><a href="https://www.instagram.com/shpak.ua/" target="_blank" rel="noopener">Instagram</a><a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord</a><a href="../?lang=uk" hreflang="uk" lang="uk" data-lang="uk">Українська</a><a href="../en/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+    </div>
+  </div>
+</footer>
+
+<div class="pin off" id="pin"><a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Team anmelden</a></div>
+
+<script src="../../assets/dust2.js?v=85abb16d"></script>
+<script src="../../assets/site.js?v=7749c2cb"></script>
+</body>
+</html>

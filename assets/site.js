@@ -1,4 +1,4 @@
-/* One script for all three pages. The words it writes come from TEXT, by the page's lang; paths start at this file's folder. */
+/* One script for all the tournament pages. The words it writes come from TEXT, by the page's lang; paths start at this file's folder. */
 const root = document.documentElement;
 const BASE = new URL('..', document.currentScript.src).href;
 const TEXT = {
@@ -6,6 +6,11 @@ const TEXT = {
     colour: name => name,
     knife: (blade, handle) => `3D model of the prize: a plastic karambit replica with ${/^[aeiou]/i.test(blade) ? 'an' : 'a'} ${blade.toLowerCase()} blade and a ${handle.toLowerCase()} handle`,
     copied: 'Copied', byHand: 'Selected, copy it by hand'
+  },
+  de: {
+    colour: name => ({Silver:'Silber', White:'Weiß', Black:'Schwarz', Red:'Rot', Orange:'Orange', Yellow:'Gelb', Green:'Grün', Teal:'Türkis', 'Light blue':'Hellblau', Lilac:'Flieder', Graphite:'Graphit', Grey:'Grau', Sand:'Sand', Olive:'Oliv', Navy:'Marineblau'})[name],
+    knife: (blade, handle) => `3D-Modell des Preises: Karambit-Replik aus Kunststoff. Klinge: ${blade}, Griff: ${handle}`,
+    copied: 'Kopiert', byHand: 'Markiert, bitte von Hand kopieren'
   },
   uk: {
     colour: name => ({Silver:'Сріблястий', White:'Білий', Black:'Чорний', Red:'Червоний', Orange:'Помаранчевий', Yellow:'Жовтий', Green:'Зелений', Teal:'Бірюзовий', 'Light blue':'Блакитний', Lilac:'Бузковий', Graphite:'Графітовий', Grey:'Сірий', Sand:'Пісочний', Olive:'Оливковий', Navy:'Темно-синій'})[name],
