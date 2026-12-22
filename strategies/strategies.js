@@ -55,7 +55,7 @@ document.addEventListener('securitypolicyviolation', e => {
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) play(b); });
 
-let map, plan, step, picked;   // picked: a grenade opened from the list, shown alone
+let map, plan, step, picked;   // picked: a grenade opened from the map or the list
 
 const from = id => { const n = map.nades[id]; return (n[5] ? n[5] + '.' : 'Точного місця гайди не дають, кидай з підходу.') + (n[7]?.endsWith('!') && !map.yt[id] ? ' Відео зняте до змін мапи, перевір у грі.' : ''); };
 
@@ -70,14 +70,28 @@ function arrow(points){
   const turn = Math.atan2(y - v, x - u) * 180 / Math.PI;
   return `<polyline class="route-back" points="${points}"/><polyline class="route" points="${points}"/><path class="tip" d="M1.9 0-1.2-1.7-.4 0-1.2 1.7z" transform="translate(${x} ${y}) rotate(${turn})"/>`;
 }
+let spot = {};   // where each icon is drawn: the landing point, moved a little when icons would cover each other or the site letter
+function spread(ids){
+  spot = Object.fromEntries(ids.map(id => [id, [...map.nades[id][3]]]));
+  const push = (p, q, gap, share) => {
+    const dx = p[0] - q[0], dy = p[1] - q[1], d = Math.hypot(dx, dy) || .01, k = (gap - d) / d * share;
+    if (d >= gap) return;
+    p[0] += dx * k; p[1] += dy * k;
+    if (share < 1){ q[0] -= dx * k; q[1] -= dy * k; }
+  };
+  for (let i = 0; i < 12; i++) ids.forEach((a, j) => {
+    ids.slice(j + 1).forEach(b => push(spot[a], spot[b], 5, .5));
+    map.sites.forEach(([, x, y]) => push(spot[a], [x, y], 5.4, 1));
+  });
+}
 const mark = (id, cls) => {
-  const n = map.nades[id], [x, y] = n[3];
+  const n = map.nades[id], [x, y] = spot[id];
   return `<g class="nade ${cls}" data-nade="${id}" transform="translate(${x} ${y})"><title>${KIND[n[0]]}: ${n[2]}</title><circle class="hit" r="4"/><use href="#${ICON[n[0]]}"/><circle class="ring" r="2.8"/></g>`;
 };
 function flight(id){
   const n = map.nades[id];
   if (!n[4]) return '';
-  const [x, y] = n[3], [u, v] = n[4];
+  const [x, y] = spot[id], [u, v] = n[4];
   return `<path class="throw" d="M${u} ${v}Q${(x + u) / 2 + (y - v) * .12} ${(y + v) / 2 - (x - u) * .12} ${x} ${y}"/><circle class="stand" cx="${u}" cy="${v}" r="1"/>`;
 }
 function labels(taken){
@@ -93,21 +107,24 @@ function labels(taken){
 function draw(){
   const p = map.plans[plan], around = (x, y, r) => [x - r, y - r, x + r, y + r];
   const taken = map.sites.map(([, x, y]) => around(x, y, 3));
+  // Every grenade of the plan stays on the map; the ones of this step (or the picked one) get a ring and the path of the throw.
+  const ids = new Set(p.steps.flatMap(([, nades]) => nades)), now = picked ? [picked] : p.steps[step][1];
+  now.forEach(id => ids.add(id));
+  spread([...ids]);
+  ids.forEach(id => taken.push(around(...spot[id], 2.6)));
+  const rest = [...ids].filter(id => !now.includes(id));
   let over = '';
-  if (picked){
-    over = flight(picked) + mark(picked, 'now');
-    taken.push(around(...map.nades[picked][3], 3));
-  } else {
+  if (!picked){
     const paths = {past:'', now:''}, dots = {past:'', now:''};
-    p.steps.slice(0, step + 1).forEach(([, nades, routes, men = []], i) => {
+    p.steps.slice(0, step + 1).forEach(([, , routes, men = []], i) => {
       const t = i === step ? 'now' : 'past';
       paths[t] += routes.map(arrow).join('');
-      dots[t] += men.map(([x, y]) => `<circle class="man" cx="${x}" cy="${y}" r="1.7"/>`).join('') + nades.map(id => (t === 'now' ? flight(id) : '') + mark(id, t)).join('');
+      dots[t] += men.map(([x, y]) => `<circle class="man" cx="${x}" cy="${y}" r="1.7"/>`).join('');
       men.forEach(([x, y]) => taken.push(around(x, y, 1.8)));
-      nades.forEach(id => taken.push(around(...map.nades[id][3], 2.6)));
     });
-    over = `<g class="past">${paths.past}</g>${paths.now}${dots.past}${dots.now}`;
+    over = `<g class="past">${paths.past}</g>${paths.now}<g class="past">${dots.past}</g>${dots.now}`;
   }
+  over += now.map(flight).join('') + rest.map(id => mark(id, '')).join('') + now.map(id => mark(id, 'now')).join('');
   const b = $('board');
   b.setAttribute('viewBox', map.view.join(' '));
   b.innerHTML = `<g>${map.floor.map(s => shape(s, 'wall')).join('')}</g><g>${map.floor.map(s => shape(s, 'floor')).join('')}${(map.rooms || []).map(s => shape(s, 'room')).join('')}${(map.walls || []).map(s => `<polyline class="line" points="${s}"/>`).join('')}</g>`
