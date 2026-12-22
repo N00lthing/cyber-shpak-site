@@ -422,6 +422,10 @@ h1 em{font-style:normal;color:var(--accent)}
 :lang(uk) .pitch .btn{padding-inline:20px;font-size:1.05rem;white-space:nowrap}
 @media(max-width:960px){:lang(uk) h1{font-size:6.7vw}}
 @media(max-width:640px){:lang(uk) h1{font-size:7.4vw}}
+/* the motto on the general page is set as on the first site: capitals, two lines, the goal in the accent colour */
+:lang(uk) h1.motto{font-size:clamp(2.2rem,6.1vw,6rem);font-weight:850;line-height:1;text-transform:uppercase}
+.motto em{display:block}
+@media(max-width:960px){:lang(uk) h1.motto{font-size:10.4vw}}
 
 /* ---------- Monobank jar on the Ukrainian pages ---------- */
 .jar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px clamp(20px,3vw,44px);align-items:start}
