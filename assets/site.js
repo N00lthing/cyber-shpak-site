@@ -132,7 +132,7 @@ shelf('handles', HANDLES, h => handle = h);
   const dress = () => { TEAM.c = DEFEND[night() ? 'dark' : 'light']; }; dress();
   const cv = $('round'), g = cv.getContext('2d'), play = $('round-play');
   const sprite = document.createElement('canvas'), sg = sprite.getContext('2d', {willReadFrequently:true});
-  let a = 1, dpr = 1, base = null, cam = 0, camMax = 0, camY = 0, camYMax = 0, big = 1, view = [0, 0], depth = null, sight = null, masks = {};
+  let a = 1, dpr = 1, base = null, big = 1, view = [0, 0], depth = null, sight = null, masks = {};
 
   /* Map places are x to the east and y to the south, .2 units each; heights are in units. a = screen px per unit */
   const X = (x, y) => ((y + x) * .2 - V.x0) * a, Y = (x, y, z = 0) => ((y - x) * .2 * V.SE - z * V.ZF - V.y0) * a;
@@ -293,8 +293,8 @@ shelf('handles', HANDLES, h => handle = h);
   }
   function draw(){
     if (!base) return;
-    const p = PLAYS[n], show = Math.min(1, t / .4, Math.max(0, (p.end - t) / .4)), shift = Math.round(cam * dpr), lift = Math.round(camY * dpr);
-    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.drawImage(base, -shift, -lift); g.setTransform(dpr,0,0,dpr,-shift,-lift);
+    const p = PLAYS[n], show = Math.min(1, t / .4, Math.max(0, (p.end - t) / .4));
+    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.drawImage(base, 0, 0); g.setTransform(dpr,0,0,dpr,0,0);
     const hold = p.take.filter(k => t > k[0]); if (hold.length) taken(p.site, hold, show);
     const people = [], rings = [];
     for (const side of 'tc') for (const x of p[side]){
@@ -308,18 +308,12 @@ shelf('handles', HANDLES, h => handle = h);
     p.flash.forEach(([t0, x, y]) => { const k = (t - t0) / .45; if (k < 0 || k > 1) return; const px = X(x, y), py = Y(x, y, ground(x, y) + 6); g.globalAlpha = 1 - k; g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 16; i++){ const r = a * (i % 2 ? 2.5 : 9.5) * (.4 + k), w = i * Math.PI / 8; g.lineTo(px + Math.cos(w) * r, py + Math.sin(w) * r); } g.fill(); g.globalAlpha = 1; });
     smokes.forEach(smoke);
   }
-  function follow(dt){                                       // on phones the view slides after the action
-    if (!camMax){ cam = camY = 0; return; }
-    const p = PLAYS[n], s = V.site[p.site], live = p.t.filter(x => !(t > x.out)).map(x => where(x, t)), k = Math.min(1, dt * 2.5);
-    const goal = (f, room, size) => { const at = f(s[0] + s[2]/2, s[1] + s[2]/2, 8), mid = live.length ? live.reduce((q, x) => q + f(...x), 0) / live.length : at; return Math.max(0, Math.min(room, mid * .72 + at * .28 - size / 2)); };
-    cam += (goal(X, camMax, cv.clientWidth) - cam) * k; camY += (goal(Y, camYMax, cv.clientHeight) - camY) * k;
-  }
   function step(dt){
     const p = PLAYS[n]; t += dt; clock += dt;
     while (thrown < p.smoke.length && t > p.smoke[thrown][0]){ const [, x, y, who, side = 't'] = p.smoke[thrown++]; toss(x, y, ground(x, y), p[side][who]); }
     smokes = smokes.filter(s => clock - s.born < 6.3); shots = shots.filter(s => clock - s.born < .55); fight();
     if (t >= p.end) choose((n + 1) % PLAYS.length);
-    follow(dt); tell();
+    tell();
   }
   function tell(){
     const line = PLAYS[n].say.filter(s => t >= s[0]).pop()[1];
@@ -338,17 +332,18 @@ shelf('handles', HANDLES, h => handle = h);
   function fit(){
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !picture) return;
     dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-    const wide = V.w / V.s, high = V.h / V.s, phone = innerWidth <= 640;   // phones get a closer view that follows the play
-    a = Math.max(w / wide, h / high) * (phone ? 1.4 : 1); big = phone ? 1.35 : 1.2; camMax = Math.max(0, a * wide - w); if (camMax < 2) camMax = 0; camYMax = camMax ? Math.max(0, a * high - h) : 0; view = [a * wide, a * high]; masks = {};
+    const wide = V.w / V.s, high = V.h / V.s;
+    a = w / wide; big = w < 640 ? 1.2 + (640 - w) / 330 : 1.2;   // the whole map is always in view, so on phones the players are drawn larger
+    view = [a * wide, a * high]; masks = {};
     base = document.createElement('canvas'); base.width = Math.round(view[0] * dpr); base.height = Math.round(view[1] * dpr);
     const c = base.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(picture, 0, 0, base.width, base.height);
-    follow(9); draw();
+    draw();
   }
   const label = () => { play.textContent = paused ? TEXT.play : TEXT.pause; };
   play.addEventListener('click', () => { paused = !paused; label(); wake(); });
   cv.addEventListener('click', e => {
     if (!base) return;
-    const b = cv.getBoundingClientRect(), sx = e.clientX - b.left + cam, sy = e.clientY - b.top + camY, z = depthAt(sx, sy);
+    const b = cv.getBoundingClientRect(), sx = e.clientX - b.left, sy = e.clientY - b.top, z = depthAt(sx, sy);
     if (z < -50) return;
     toss(...unproject(sx, sy, z), z); if (paused){ paused = false; label(); } wake();
   });

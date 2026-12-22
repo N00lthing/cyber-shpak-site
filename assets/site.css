@@ -140,7 +140,7 @@ h1{font-size:clamp(2.55rem,5.5vw,5.4rem);font-weight:850;max-width:10.6em;positi
 .shelf.key .hint{grid-column:1/-1}
 .key button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--on-ink)}
 .key button{min-height:44px;padding:0 18px;border:2px solid var(--text);border-radius:999px;background:none;color:inherit;font:700 1rem var(--body);cursor:pointer}
-.key button:hover{background:var(--text);color:var(--paper)}
+@media(hover:hover){.key button:not([aria-pressed=true]):hover{background:var(--text);color:var(--paper)}}
 #round-play{min-width:92px}
 
 /* the knife, one step down the page */
@@ -313,6 +313,7 @@ th:first-child{text-align:left}
 @media(max-width:1120px){
   .shelf .wrap{grid-template-columns:auto auto;justify-content:space-between}
   .shelf p{grid-column:1/-1;max-width:none}
+  .shelf.key .wrap{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:960px){
   .has-menu .menu{display:inline-flex}
@@ -326,12 +327,13 @@ th:first-child{text-align:left}
   .prize .stage{margin:-20px -8vw -8px}
   h1{font-size:8.4vw;margin-top:16px}
   .solo{max-width:none}
-  .facts{order:3;display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:0 0 24px}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:0}
   .hero-grid,.hero-top{display:contents}
   .hero{display:flex;flex-direction:column}
   .hero h1,.pitch,.facts{margin-inline:var(--gutter)}
-  .facts{order:5;margin-top:24px}
-  .shelf{order:4}
+  .facts{order:1;align-self:stretch;margin-top:22px}   /* dates and format come before the map */
+  .arena{order:2}
+  .shelf{order:3}
   .rack{grid-template-columns:repeat(5,minmax(200px,44vw));overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scroll-padding-inline:var(--gutter);padding-bottom:12px}
   .rack li{scroll-snap-align:start}
   .rack img{height:380px}
@@ -347,11 +349,11 @@ th:first-child{text-align:left}
   .pitch>p:first-child,.lead,.steps p{font-size:1.06rem}
   .pitch .links{margin-top:18px;gap:4px 24px}
   .pitch .btn{width:100%;min-height:60px}
-  .wide-only{display:none}
+  .wide-only,.links a.wide-only{display:none}
   .shelf .wrap{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding-block:14px 24px}
   .shelf p{order:3}
   .shelf.key p:not(.hint){order:0}
-  .arena{--map:1.08}
+  .arena{margin-block:20px 16px}
   .key .plays button{flex:1 1 40%}
   .key .tools{flex-direction:column}
   .spools{grid-template-columns:repeat(var(--m),1fr)}
