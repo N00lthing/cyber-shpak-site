@@ -325,8 +325,11 @@ th:first-child{text-align:left}
 
 /* ---------- Organisers, FAQ ---------- */
 .orgs{display:grid;grid-template-columns:1fr 1fr;gap:48px clamp(40px,6vw,104px);margin-top:52px}
-.orgs .plate{height:210px;margin-bottom:22px}
-.orgs .plate img{max-height:100%;width:auto}
+.orgs>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 clamp(20px,2.4vw,36px);align-items:start}
+/* both logos sit in the same white disc; the widths even out their visual weight */
+.disc{display:grid;place-items:center;width:clamp(96px,10.5vw,152px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 1px color-mix(in oklab,var(--text) 14%,var(--paper))}
+.disc img{width:67%}
+.disc img.square{width:51%}
 .orgs p{max-width:34em}
 .orgs h3{margin:2px 0 10px}
 .orgs .links{margin-top:12px}
@@ -417,7 +420,6 @@ th:first-child{text-align:left}
   .photos.main figure:nth-child(1) figcaption{padding-inline:var(--gutter)}
   .totals div{grid-template-columns:1fr;gap:4px}
   thead th{font-size:.88rem}
-  .orgs .plate{height:170px}
   .last{margin-top:48px;padding-bottom:72px}
   .js .pin{display:block;position:fixed;z-index:20;left:0;right:0;bottom:0;padding:10px var(--gutter) max(10px,env(safe-area-inset-bottom));background:var(--field)}
   .js .pin.off{visibility:hidden}
@@ -692,16 +694,20 @@ h1 em{font-style:normal;color:var(--accent)}
     <h2>Who’s behind the tournament</h2>
     <div class="orgs">
       <div>
-        <span class="plate"><img src="img/logo-shpak.png" width="720" height="594" alt="Rotaract Club Kharkiv Shpak logo" loading="lazy"></span>
-        <h3>Rotaract Club Kharkiv Shpak</h3>
-        <p>Host club. A Rotaract club from Kharkiv, Ukraine, part of the Rotary International family. Running Cyber Shpak since 2023, mixing gaming with service.</p>
-        <div class="links"><a href="https://www.instagram.com/shpak.ua/" target="_blank" rel="noopener">Instagram @shpak.ua</a><a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord server CyberShpak</a></div>
+        <span class="disc"><img src="img/logo-shpak.png" width="720" height="594" alt="" loading="lazy"></span>
+        <div>
+          <h3>Rotaract Club Kharkiv Shpak</h3>
+          <p>Host club. A Rotaract club from Kharkiv, Ukraine, part of the Rotary International family. Running Cyber Shpak since 2023, mixing gaming with service.</p>
+          <div class="links"><a href="https://www.instagram.com/shpak.ua/" target="_blank" rel="noopener">Instagram @shpak.ua</a><a href="https://discord.gg/KCwXJ2TFG" target="_blank" rel="noopener">Discord server CyberShpak</a></div>
+        </div>
       </div>
       <div>
-        <span class="plate"><img src="img/logo-prytula-en.png" width="1200" height="418" alt="" loading="lazy"></span>
-        <h3>Serhiy Prytula Humanitarian Foundation</h3>
-        <p>Charity partner. Every donation from the tournament goes to its Healthcare project: medical equipment for hospitals.</p>
-        <div class="links"><a href="https://healthcare.prytulafoundation.org/?lang=en" target="_blank" rel="noopener">Visit the project site</a></div>
+        <span class="disc"><img class="square" src="img/mark-prytula.png" width="419" height="418" alt="" loading="lazy"></span>
+        <div>
+          <h3>Serhiy Prytula Humanitarian Foundation</h3>
+          <p>Charity partner. Every donation from the tournament goes to its Healthcare project: medical equipment for hospitals.</p>
+          <div class="links"><a href="https://healthcare.prytulafoundation.org/?lang=en" target="_blank" rel="noopener">Visit the project site</a></div>
+        </div>
       </div>
     </div>
   </div>
