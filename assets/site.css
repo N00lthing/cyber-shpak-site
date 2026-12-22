@@ -409,7 +409,7 @@ h1 em{font-style:normal;color:var(--accent)}
 /* ---------- Ukrainian pages: a pair of typefaces with Cyrillic. Unbounded is wide, so its sizes are smaller ---------- */
 :lang(uk){--display:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif}
 :lang(uk) :is(h1,h2){font-weight:750;letter-spacing:-.03em;line-height:1.06}
-:lang(uk) h1{font-size:clamp(2rem,4.15vw,4rem);max-width:11.5em}
+:lang(uk) h1{font-size:clamp(2rem,5.5vw,5.4rem);max-width:11.5em}
 :lang(uk) h2{font-size:clamp(1.65rem,3.5vw,3.15rem)}
 :lang(uk) .prize h2{font-size:clamp(1.6rem,2.8vw,2.6rem)}
 :lang(uk) .club h3{font-size:clamp(1.35rem,1.9vw,1.7rem)}
@@ -423,7 +423,7 @@ h1 em{font-style:normal;color:var(--accent)}
 @media(max-width:960px){:lang(uk) h1{font-size:6.7vw}}
 @media(max-width:640px){:lang(uk) h1{font-size:7.4vw}}
 /* the motto on the general page is set as on the first site: capitals, two lines, the goal in the accent colour */
-:lang(uk) h1.motto{font-size:clamp(2.2rem,6.1vw,6rem);font-weight:850;line-height:1;text-transform:uppercase}
+:lang(uk) h1.motto{font-size:clamp(2.2rem,7.5vw,7.4rem);font-weight:850;line-height:.98;letter-spacing:-.04em;text-transform:uppercase}
 .motto em{display:block}
 @media(max-width:960px){:lang(uk) h1.motto{font-size:10.4vw}}
 
