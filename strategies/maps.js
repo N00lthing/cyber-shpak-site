@@ -3,6 +3,7 @@
    labels [callout, x, y], the most important first: when there is no space the later ones are hidden
    nades  id: [kind, side, name, landing point, throwing point or null, where to throw from ('' = the guides don't say), what it does, video]
           video: d: is a page on dknades.com, c: on cs2util.com; the throwing point is the one from that page; ! means filmed before the map was changed
+   yt     id: 'YouTube video, seconds from-to, * when the clip may be thrown from another spot'; played on the page by YouTube's own player
    plans  steps: [text, grenade ids, routes, player positions] */
 const MAPS = [
 {
@@ -14,6 +15,7 @@ const MAPS = [
   sites:[['A',54,76],['B',23,28]],
   labels:[['T респ',87.5,36],['CT респ',31,70],['Window',38,50],['Connector',50.5,54],['Short',46,34],['Top Mid',66,44],['T Ramp',76,60],['Palace',76,75],['Apps',50,23],['Jungle',42,60.5],['Market',24,43],['Stairs',53,64]],
   first:['win','jun','ct'],
+  yt:{win:'UwAS-qZ7_JU', con:'CarWdxx1Xe8 434-463', jun:'9QScYttD3OE 188-223', sta:'9QScYttD3OE 221-265 *', ct:'9QScYttD3OE 127-189', fbx:'zEQ_LxHka9A', fa:'xPCYPKFG44E 529-547', fm:'Xv1IWhorWaM *', mw:'Pd_J4g_gT-0', md:'Pd_J4g_gT-0', van:'CarWdxx1Xe8 533-546', ben:'xPCYPKFG44E 766-780', fb:'u4iqihJis2k 180-213', ram:'x3b7pW_kgh8', apt:'hvy52GDJEjA *'},
   nades:{
     win:['smoke','T','Window',[39,52],[90.9,34.5],'З респи T. Кидок у стрибку','Закриває снайперу вікно на мід','d:window-smoke-t-spawn'],
     con:['smoke','T','Connector',[50.5,51],[90.9,32.7],'З респи T. Кидок у стрибку','Відрізає A від міду','d:connector-smoke-t-spawn'],
@@ -62,6 +64,7 @@ const MAPS = [
   sites:[['A',81,68],['B',48.5,22]],
   labels:[['T респ',11,68],['CT респ',90,33],['Banana',48,43],['Top Mid',69,63],['Арка',77.5,49],['Library',91,51],['Pit',88,83],['Apps',72,82.5],['Short',74,76.5],['Mid',54,65],['Coffins',44,14],['CT',63,21],['Moto',87.5,61],['Second Mid',46,78.5],['Dark',43,27.5]],
   first:['ctb','cof','pit'],
+  yt:{ctb:'CarWdxx1Xe8 1971-1998 *', cof:'j3bIGO6skpI', nbx:'3jFrG4xqy_c 124-176 *', drk:'O52ZVhoinz0 *', fbn:'bCuck5TrjyU 13-42 *', fbb:'dJeYXXg30PQ', mot:'CarWdxx1Xe8 2091-2113 *', arc:'xRT4CDm91Xs 348-360', pit:'oXw-8xLWJRc', fas:'CarWdxx1Xe8 2127-2153 *', ban:'mAiM0zMnfh4 1013-1042 *', car:'8UXlCgPXBeE', mid:'iNx7RfY1DHM'},
   nades:{
     ctb:['smoke','T','CT на B',[59,20],[47.5,45.7],'З Banana, біля газового щитка. Звичайний кидок','Закриває вихід CT на B і позицію з бусту','d:ct-smoke-gas-sign'],
     cof:['smoke','T','Coffins',[44,14],[49,44],'З Banana, у кутку. Кидок у стрибку','Прибирає кут Coffins','d:coffins-smoke-corner-banana'],
@@ -109,6 +112,7 @@ const MAPS = [
   sites:[['A',79.5,15.5],['B',20,12]],
   labels:[['T респ',38,90],['CT респ',58,20],['Long',86,38],['Short',63,35],['Мід',47,53],['Long Doors',69,60],['Upper Tunnel',14,46],['Mid Doors',45,35],['Lower',36,40.5],['Pit',88,62],['Xbox',50,41],['B Doors',26,24],['Window',26,13],['Car',89,27],['Back Plat',10,8]],
   first:['xbx','ctx','bdr'],
+  yt:{xbx:'Skh6cMwNyCQ 37-72', acr:'CarWdxx1Xe8 172-191', ctx:'CqJlqmRx50U', car:'CarWdxx1Xe8 156-173 *', flo:'Oi3VJdUm_EE', faa:'rKWeOfcTN44 682-699 *', bdr:'QqCM9LtM4_M', bwi:'QqCM9LtM4_M', plt:'Skh6cMwNyCQ 270-305 *', fbb:'Skh6cMwNyCQ 372-402', mct:'Skh6cMwNyCQ 191-246', tun:'yQJGBU9A74w', lon:'Skh6cMwNyCQ 781-824 *', inc:'Skh6cMwNyCQ 825-850'},
   nades:{
     xbx:['smoke','T','Xbox',[47.5,40],[43.6,86.6],'З респи T, у кутку. Кидок у стрибку','Дає перейти з міду на Short','d:fast-x-box-smoke'],
     acr:['smoke','T','A Cross',[84,24],[74.9,48.1],'З Long, від синього контейнера. Звичайний кидок','Прикриває перехід з Long на точку','c:smoke/a-site-cross-smoke-from-blue-box'],
@@ -159,6 +163,7 @@ const MAPS = [
   sites:[['A',57.5,50],['B',13,77]],
   labels:[['T респ',18,55],['CT респ',82,46.5],['Outside',55,69],['Lobby',46,47],['Ramp',57,35],['Garage',72,68],['Hut',54,55.5],['Heaven',65,46],['Secret',69,73],['Squeaky',50,59],['Silo',46,64],['Mini',61,63.5],['Ramp, низ',13,68],['Double Doors',18,75],['Decon',22,83],['Secret, низ',22,92.5]],
   first:['ws1','ws2','hea'],
+  yt:{ws1:'CarWdxx1Xe8 1300-1317', ws2:'CarWdxx1Xe8 1311-1334', gar:'94OUjbRgGhU 163-187', hea:'f-Oa33TzI_A *', fhu:'f6juX7PLCCg', fra:'6_WAimVYF0I 706-734 *', lob:'CarWdxx1Xe8 1469-1488', rmf:'6_WAimVYF0I 1120-1136', sec:'6_WAimVYF0I 828-843'},
   nades:{
     ws1:['smoke','T','Стіна: Mini',[63,66],[30.5,56.5],'З виходу з респи T, біля вантажівки. Кидок у стрибку','Закриває Mini, перша половина стіни','d:first-outside-smoke-truck'],
     ws2:['smoke','T','Стіна: Garage',[64,71],[30.5,56.5],'Те саме місце, що й для першого. Кидок у стрибку','Закриває Garage, друга половина стіни','d:second-outside-smoke-truck'],
@@ -203,6 +208,7 @@ const MAPS = [
   sites:[['A',30,25.5],['B',74,41]],
   labels:[['T респ',48,85],['CT респ',50,14],['Мід',48,53],['Donut',31,45.5],['A Main',18.5,39.5],['Ramp',81,50],['Cave',58,57],['Top Mid',47.5,38],['House',46.5,27],['Outside',28,66],['B Main',79,67]],
   first:['top','don','bl'],
+  yt:{top:'iOQgLsohcJU 20-50', don:'iOQgLsohcJU 58-86', doa:'fWDgMmXQCGQ', cta:'CarWdxx1Xe8 871-890', pla:'CarWdxx1Xe8 911-923 *', faa:'H9-LFlmPe4U 404-423', bl:'CarWdxx1Xe8 833-851', br:'CarWdxx1Xe8 812-834', pil:'H9-LFlmPe4U 630-642 *', fbb:'H9-LFlmPe4U 582-599', rsm:'CarWdxx1Xe8 995-1007 *', elb:'Egd2u8H4znI'},
   nades:{
     top:['smoke','T','Top Mid',[47.5,41],[45.3,82.6],'З респи T, впритул до задньої стіни. Кидок у стрибку','Закриває CT огляд униз по міду','d:default-top-mid-smoke'],
     don:['smoke','T','Donut з респи',[38,46],[45.3,82.6],'Те саме місце, що й для Top Mid. Кидок у стрибку','Гравець Donut не допомагає міду','d:default-donut-smoke-0'],
@@ -249,6 +255,7 @@ const MAPS = [
   sites:[['A',75.5,26],['B',32.5,50]],
   labels:[['T респ',50,91],['CT респ',42,22],['Мід',51,52],['Canal',70.5,53],['Connector',63,37.5],['A Main',79,60],['B Main',28,65],['Mid Doors',57,48],['Heaven',71,21.5],['Window',51,46],['Bridge',58,58],['Street',63,80],['Fountain',82,30],['Back of B',38,46]],
   first:['win','hea','bl'],
+  yt:{win:'CarWdxx1Xe8 1048-1066', wif:'CarWdxx1Xe8 1066-1092', hea:'g1jYVHvj2w8 454-483', cta:'et6AZ5a5k3I 235-259 *', faa:'CarWdxx1Xe8 1158-1175 *', bl:'CarWdxx1Xe8 1174-1197', bcr:'g1jYVHvj2w8 262-298', bob:'CarWdxx1Xe8 1194-1218 *', fbb:'g1jYVHvj2w8 352-386', mds:'ZMzsbaTLptQ 315-336', tst:'ZMzsbaTLptQ 261-284', ams:'ZMzsbaTLptQ 284-311'},
   nades:{
     win:['smoke','T','Window',[51.5,50.5],[46.7,94.5],'З респи T. Кидок у стрибку','CT не бачать мід з вікна','d:default-window-smoke'],
     wif:['fire','T','Window',[52.5,46],[34.5,79.5],'З боку респи T, кидок з розбігу','Випалює позицію у вікні','d:molly-mid-window-t-spawn'],
@@ -296,6 +303,7 @@ const MAPS = [
   sites:[['A',32,25],['B',34,81]],
   labels:[['T респ',89,58],['CT респ',9,49],['Garage',58,54],['A Main',47,32],['Highway',32,43],['Мід',40,54],['B Main',47,69],['Squeaky',55,25],['Vents',35,63.5],['Connector',24,57],['Heaven',25,69],['Sun Room',50,81.5],['Forklift',40,30],['Truck',19,41],['Tree',20,74],['Checkers',43,76]],
   first:['con','hea','hig'],
+  yt:{con:'CarWdxx1Xe8 2244-2265', mid:'5gbIC3igve8 37-53 *', fmi:'CarWdxx1Xe8 2292-2307', hig:'CarWdxx1Xe8 2345-2364 *', crs:'0_klMH393qo 179-203', frk:'5gbIC3igve8 238-246', qua:'z2OtECDTxFI 411-453', faa:'z2OtECDTxFI 453-497 *', hea:'CarWdxx1Xe8 2459-2479', tre:'CarWdxx1Xe8 2420-2445', chk:'5uZWw1DuQCM', fbb:'0_klMH393qo 366-399 *', ams:'CarWdxx1Xe8 2536-2547', bms:'CarWdxx1Xe8 2545-2558 *'},
   nades:{
     con:['smoke','T','Connector',[26,56],[76.7,55.8],'З респи T. Крок уперед і кидок у стрибку','Закриває снайперу мід','c:smoke/connector-smoke-from-T-spawn'],
     mid:['smoke','T','Лівий бік міду',[33,57],[83.4,55.8],'З респи T. Кидок у стрибку','Безпечніший вихід на мід','c:smoke/left-side-mid-smoke-for-vent'],

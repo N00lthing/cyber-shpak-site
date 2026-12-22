@@ -4,18 +4,60 @@ const $ = id => document.getElementById(id), root = document.documentElement;
 const ICON = {smoke:'i-smoke', fire:'i-fire', flash:'i-flash'}, KIND = {smoke:'Смок', fire:'Молотов', flash:'Флешка'};
 root.classList.add('js', 'has-menu');
 
-// Videos stay on the authors' sites: we only link to the page of the exact throw.
+// Videos are never copied here. A grenade with a `yt` entry plays in YouTube's own player, the others open the page of the lineup.
 const SITE = {d:['DK Nades', (m, p) => `https://dknades.com/en/maps/${m}/nades/${p}`], c:['CS2Util', (m, p) => `https://www.cs2util.com/${m}/${p}`]};
-const video = id => {
-  const n = map.nades[id];
-  if (!n[7]) return '';
-  const [site, url] = SITE[n[7][0]];
-  return `<a class="video" href="${url(map.id, n[7].slice(2).replace('!', ''))}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>Відео<span class="sr">: ${KIND[n[0]]} ${n[2]},</span> <small>${site}</small></a>`;
+const AUTHOR = {CarWdxx1Xe8:'Refrag Guides', '0_klMH393qo':'austincs', f6juX7PLCCg:'SMOKES FYI', x3b7pW_kgh8:'Flake CS2 Nade Archive', ZMzsbaTLptQ:'Zenovi'};
+for (const id of ['3jFrG4xqy_c', 'rKWeOfcTN44', 'u4iqihJis2k']) AUTHOR[id] = 'CS Tactics';
+for (const id of ['5gbIC3igve8', '6_WAimVYF0I', 'H9-LFlmPe4U', 'xPCYPKFG44E', 'xRT4CDm91Xs']) AUTHOR[id] = 'NartOutHere';
+for (const id of ['94OUjbRgGhU', '9QScYttD3OE', 'Skh6cMwNyCQ', 'bCuck5TrjyU', 'et6AZ5a5k3I', 'g1jYVHvj2w8', 'iOQgLsohcJU', 'mAiM0zMnfh4', 'z2OtECDTxFI']) AUTHOR[id] = 'Tigerr';
+const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>';
+const lineup = n => { const [site, url] = SITE[n[7][0]]; return [site, url(map.id, n[7].slice(2).replace('!', ''))]; };
+const clip = id => {
+  const [, yt, start, end, other] = map.yt[id].match(/^(\S+)(?: (\d+)-(\d+))?( \*)?$/), by = AUTHOR[yt] || 'DK Nades';
+  return {yt, start, end, other, by, tall:by === 'DK Nades' || by === 'SMOKES FYI'};
 };
+const video = id => {
+  const n = map.nades[id], name = `<span class="sr">: ${KIND[n[0]]} ${n[2]}</span>`;
+  if (map.yt[id]) return `<button type="button" class="video" data-play="${id}" aria-expanded="false">${PLAY}<span class="word">Відео</span>${name}</button>`;
+  if (!n[7]) return '';
+  const [site, url] = lineup(n);
+  return `<a class="video" href="${url}" target="_blank" rel="noopener noreferrer">${PLAY}<span>На ${site}</span>${name}</a>`;
+};
+
+/* The player loads only after a click, and only one exists at a time. */
+let player, opener;
+function stop(){
+  if (!player) return;
+  player.remove();
+  opener.setAttribute('aria-expanded', 'false');
+  opener.querySelector('.word').textContent = 'Відео';
+  player = opener = null;
+}
+function play(button){
+  const again = button === opener;
+  stop();
+  if (again) return;
+  const id = button.dataset.play, n = map.nades[id], c = clip(id), page = n[7] && lineup(n);
+  const watch = `https://www.youtube.com/watch?v=${c.yt}${c.start ? `&t=${c.start}s` : ''}`;
+  player = document.createElement('div');
+  player.className = 'player' + (c.tall ? ' tall' : '');
+  player.innerHTML = `<div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${c.yt}?autoplay=1&playsinline=1&rel=0&hl=uk${c.start ? `&start=${c.start}&end=${c.end}` : ''}" title="Відео: ${KIND[n[0]]} ${n[2]}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<p>${c.other ? 'Місце кидка у відео може відрізнятися від точки на схемі. ' : ''}Автор: ${c.by}. <a href="${watch}" target="_blank" rel="noopener">Відкрити на YouTube</a>${page ? ` або <a href="${page[1]}" target="_blank" rel="noopener noreferrer">сторінку розкидки на ${page[0]}</a>` : ''}.</p>`;
+  button.parentElement.after(player);
+  opener = button;
+  button.setAttribute('aria-expanded', 'true');
+  button.querySelector('.word').textContent = 'Закрити';
+  player.scrollIntoView({block:'nearest'});
+}
+// Where the page is not allowed to embed YouTube (a preview, for example) the link stays.
+document.addEventListener('securitypolicyviolation', e => {
+  if (player && e.effectiveDirective.startsWith('frame-src')) player.querySelector('.frame').outerHTML = '<p>Тут вбудовані відео заблоковані, на сайті вони відтворюються.</p>';
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) play(b); });
 
 let map, plan, step, picked;   // picked: a grenade opened from the list, shown alone
 
-const from = n => (n[5] ? n[5] + '.' : 'Точного місця гайди не дають, кидай з підходу.') + (n[7]?.endsWith('!') ? ' Відео зняте до змін мапи, перевір у грі.' : '');
+const from = id => { const n = map.nades[id]; return (n[5] ? n[5] + '.' : 'Точного місця гайди не дають, кидай з підходу.') + (n[7]?.endsWith('!') && !map.yt[id] ? ' Відео зняте до змін мапи, перевір у грі.' : ''); };
 
 /* ---------- Board ---------- */
 const shape = (s, cls) => {
@@ -71,8 +113,17 @@ function draw(){
   b.innerHTML = `<g>${map.floor.map(s => shape(s, 'wall')).join('')}</g><g>${map.floor.map(s => shape(s, 'floor')).join('')}${(map.rooms || []).map(s => shape(s, 'room')).join('')}${(map.walls || []).map(s => `<polyline class="line" points="${s}"/>`).join('')}</g>`
     + map.sites.map(([n, x, y]) => `<circle class="site" cx="${x}" cy="${y}" r="4"/><text class="site-name" x="${x}" y="${y}">${n}</text>`).join('')
     + `<g class="${p.s}">${over}</g>` + labels(taken);
-  $('pick').innerHTML = picked ? `<p><b>${KIND[map.nades[picked][0]]}: ${map.nades[picked][2]}.</b> ${from(map.nades[picked])}</p>${video(picked)}` : '';
+  showPick();
   $('board-say').textContent = picked ? `${map.name}. ${KIND[map.nades[picked][0]]} ${map.nades[picked][2]}. ${map.nades[picked][6]}.` : `Схема ${map.name}. ${p.t}, крок ${step + 1}: ${p.steps[step][0]}`;
+}
+
+let shown;   // the board is redrawn on resize, and that must not stop a playing video
+function showPick(){
+  const now = picked && map.id + picked;
+  if (now === shown) return;
+  shown = now;
+  if (player && $('pick').contains(player)) stop();
+  $('pick').innerHTML = picked ? `<div class="pick-row"><p><b>${KIND[map.nades[picked][0]]}: ${map.nades[picked][2]}.</b> ${from(picked)}</p>${video(picked)}</div>` : '';
 }
 
 /* ---------- Text ---------- */
@@ -105,7 +156,7 @@ function showMap(){
   $('plans').innerHTML = map.plans.map((p, i) => `<button type="button" data-plan="${i}" class="${p.s.toLowerCase()}">${p.t}</button>`).join('');
   const row = id => {
     const n = map.nades[id];
-    return `<div class="nade-row"><button type="button" data-nade="${id}"><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#${ICON[n[0]]}"/></svg><span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${from(n)}</span></button>${video(id)}</div>`;
+    return `<div class="nade-row"><button type="button" data-nade="${id}"><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#${ICON[n[0]]}"/></svg><span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${from(id)}</span></button>${video(id)}</div>`;
   };
   const ids = [...map.first, ...Object.keys(map.nades).filter(k => !map.first.includes(k))];
   $('nades-title').textContent = `Гранати на ${map.name}`;
@@ -119,6 +170,7 @@ function route(){
   const found = MAPS.find(m => m.id === id);
   if (!found && map) return;   // an ordinary link inside the page
   const next = found || MAPS[0], changed = next !== map;
+  if (changed) stop();
   map = next;
   plan = Math.min(Math.max((n || 1) - 1, 0), map.plans.length - 1);
   step = 0; picked = null;
@@ -139,7 +191,7 @@ $('next').addEventListener('click', () => go(step + 1));
 const pick = id => { picked = picked === id ? null : id; showStep(); };
 $('board').addEventListener('click', e => { const g = e.target.closest('[data-nade]'); if (g) pick(g.dataset.nade); });
 $('nades').addEventListener('click', e => {
-  const b = e.target.closest('button');
+  const b = e.target.closest('button[data-nade]');
   if (!b) return;
   picked = b.dataset.nade; showStep();
   $('board').scrollIntoView({block:'center'});
