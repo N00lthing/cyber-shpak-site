@@ -73,6 +73,7 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--text);font:400 18px/1.55 var(--body);overflow-wrap:break-word}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+.whole{white-space:nowrap}   /* words that must not break at the hyphen */
 ul,ol{padding:0;list-style:none}
 img,svg{display:block;max-width:100%;height:auto}
 a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1.5px}
