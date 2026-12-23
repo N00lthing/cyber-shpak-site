@@ -26,3 +26,6 @@
   document.addEventListener('visibilitychange', apply);
   addEventListener('storage', e => { if (e.key === KEY){ kept = e.newValue; apply(); } });   // other open tabs follow
 })();
+
+/* Set before the page is drawn, so the phone header does not jump when site.js arrives. If site.js fails, its tag takes them off again. */
+document.documentElement.classList.add('js', 'has-menu');

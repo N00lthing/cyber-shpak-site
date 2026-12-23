@@ -1,3 +1,11 @@
+/* ---------- Stand-ins while the web fonts load: system fonts scaled to the same width, so the text does not jump ---------- */
+@font-face{font-family:"Onest wait";font-weight:400 599;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:104.1%;ascent-override:93%;descent-override:30%;line-gap-override:0%}
+@font-face{font-family:"Onest wait";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:100%;ascent-override:97%;descent-override:31%;line-gap-override:0%}
+@font-face{font-family:"Unbounded wait";font-weight:500 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:131%;ascent-override:76%;descent-override:19%;line-gap-override:0%}
+@font-face{font-family:"Hanken wait";font-weight:400 599;src:local("Arial"),local("ArialMT"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans");size-adjust:100.9%;ascent-override:99%;descent-override:30%;line-gap-override:0%}
+@font-face{font-family:"Hanken wait";font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:95.9%;ascent-override:104%;descent-override:31%;line-gap-override:0%}
+@font-face{font-family:"Anybody wait";font-weight:500 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");size-adjust:135.5%;ascent-override:59%;descent-override:18%;line-gap-override:0%}
+
 /* ---------- Colour ---------- */
 :root{
   color-scheme:light;
@@ -27,8 +35,8 @@
   --calm-btn-ink:#FFFFFF;
   --calm-num:#17231E;
 
-  --display:"Anybody","Arial Black",system-ui,sans-serif;
-  --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Anybody","Anybody wait","Arial Black",system-ui,sans-serif;
+  --body:"Hanken Grotesk","Hanken wait",system-ui,-apple-system,"Segoe UI",sans-serif;
   --gutter:clamp(16px,3vw,44px);
   --space:clamp(72px,9vw,136px);
 }
@@ -170,6 +178,7 @@ legend output{font-weight:750}
 .steps p{display:grid;grid-template-columns:auto 1fr;gap:18px;padding:26px 40px 0 0;font-size:1.15rem;line-height:1.45}
 .steps p::before{content:counter(s);font:800 3.4rem/.85 var(--display)}
 
+.solo-way{max-width:44em;margin-top:44px;padding-top:18px;border-top:1.5px solid var(--rule);font-size:1.15rem;line-height:1.45}
 .why{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 48px;margin-top:32px}
 .why li{max-width:24em}
 .why b{display:block;font-size:1.15rem;margin-bottom:4px}
@@ -346,6 +355,7 @@ th:first-child{text-align:left}
   .steps .layers{display:none}
   .steps p{grid-template-columns:2.6rem 1fr;gap:14px;padding:0}
   .steps p::before{font-size:2.6rem}
+  .solo-way{margin-top:28px;font-size:1.06rem}
   .btn{width:100%}
   .links{gap:6px 28px}
   .rack{margin-top:28px}
@@ -416,7 +426,7 @@ h1 em{font-style:normal;color:var(--accent)}
 @media(prefers-reduced-motion:reduce){.theme i{transition:none}}
 
 /* ---------- Ukrainian pages: a pair of typefaces with Cyrillic. Unbounded is wide, so its sizes are smaller ---------- */
-:lang(uk){--display:"Unbounded","Arial Black",system-ui,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif}
+:lang(uk){--display:"Unbounded","Unbounded wait","Arial Black",system-ui,sans-serif;--body:"Onest","Onest wait",system-ui,-apple-system,"Segoe UI",sans-serif}
 :lang(uk) :is(h1,h2){font-weight:750;letter-spacing:-.03em;line-height:1.06}
 :lang(uk) h1{font-size:clamp(2rem,5.5vw,5.4rem);max-width:11.5em}
 :lang(uk) h2{font-size:clamp(1.65rem,3.5vw,3.15rem)}
