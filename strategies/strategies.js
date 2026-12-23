@@ -175,7 +175,7 @@ function spread(ids){
 }
 const mark = (id, cls) => {
   const n = map.nades[id], [x, y] = spot[id];
-  return `<g class="nade ${cls}" data-nade="${id}" transform="translate(${x} ${y})"><title>${KIND[n[0]]}: ${n[2]}</title><circle class="hit" r="4"/><use href="#${ICON[n[0]]}"/><circle class="ring" r="2.8"/></g>`;
+  return `<g class="nade ${cls}" data-nade="${id}" transform="translate(${x} ${y})"><circle class="hit" r="4"/><use href="#${ICON[n[0]]}"/><circle class="ring" r="2.8"/></g>`;
 };
 function flight(id){
   const n = map.nades[id];
