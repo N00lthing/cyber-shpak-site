@@ -62,14 +62,18 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-play
 
 /* The small window at an icon: the throw plays without sound and starts again by itself, like a GIF.
    It is YouTube's own player, steered with the messages of its IFrame API. It is made at the first use, then kept and paused. */
-const YT = 'https://www.youtube-nocookie.com', touch = matchMedia('(hover:none)'), still = matchMedia('(prefers-reduced-motion:reduce)');
-let loop, noLoop, peeked;   // loop: {frame, ready, start, end, yt}
+const YT = 'https://www.youtube-nocookie.com', still = matchMedia('(prefers-reduced-motion:reduce)');
+let loop, noLoop, peeked, late;   // loop: {frame, ready, start, end, yt}
+let tapped = matchMedia('(hover:none)').matches;   // a finger opens the window under the map, a mouse opens it beside the icon
+document.addEventListener('pointerdown', e => { tapped = e.pointerType === 'touch'; }, true);
 const tell = (func, ...args) => loop.frame.contentWindow.postMessage(JSON.stringify({event:'command', func, args, id:1, channel:'widget'}), YT);
 const again = () => { tell('seekTo', loop.start, true); tell('playVideo'); };
 const peekSay = text => { $('peek').classList.remove('live'); $('peek-wait').textContent = text; };
 function runLoop(c){
   const start = +c.start || 0, end = +c.end || 0;
   peekSay('Відео завантажується');
+  clearTimeout(late);   // a browser may refuse to start a video by itself
+  late = setTimeout(() => { if (peeked && !$('peek').classList.contains('live')) peekSay('Ролик не запустився. Спробуй кнопку «Відео».'); }, 8000);
   if (loop?.ready && loop.yt === c.yt && loop.start === start) again();
   else if (loop?.ready){
     Object.assign(loop, {yt:c.yt, start, end});
@@ -84,15 +88,24 @@ function runLoop(c){
     frame.src = `${YT}/embed/${c.yt}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&hl=uk&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&start=${start}`;
     loop = {frame, yt:c.yt, start, end};
     const mine = loop;
-    frame.addEventListener('load', () => mine.frame.contentWindow?.postMessage(JSON.stringify({event:'listening', id:1, channel:'widget'}), YT));
     $('peek-frame').append(frame);
+    // Repeated until the player answers, because it may start listening later than the page has loaded.
+    frame.addEventListener('load', () => {
+      let left = 60;
+      const hello = () => {
+        if (mine.ready || loop !== mine || !left--) return;
+        frame.contentWindow.postMessage(JSON.stringify({event:'listening', id:1, channel:'widget'}), YT);
+        setTimeout(hello, 250);
+      };
+      hello();
+    });
   }
 }
 addEventListener('message', e => {
   if (!loop || e.origin !== YT || e.source !== loop.frame.contentWindow) return;
   let d;
   try { d = JSON.parse(e.data); } catch { return; }
-  if (d.event === 'onReady'){ loop.ready = true; peeked ? tell('playVideo') : tell('pauseVideo'); }
+  if (d.event === 'onReady'){ loop.ready = true; tell('addEventListener', 'onError'); peeked ? tell('playVideo') : tell('pauseVideo'); }
   if (d.event === 'onError' && peeked) peekSay('Відео не завантажилося');
   const {playerState:state, currentTime:time} = d.info || {};
   if (!peeked) return state === 1 && tell('pauseVideo');
@@ -100,16 +113,16 @@ addEventListener('message', e => {
   if (state === 0 || loop.end && time >= loop.end) again();
 });
 function showPeek(id){
-  if (peeked === id) return;
+  if (peeked === id && $('peek').classList.contains('tap') === tapped || !spot[id]) return;
   const n = map.nades[id], c = map.yt[id] && clip(id), box = $('peek');
   // While the full player is open, or when the visitor asked for less motion, the window has only the text.
   const plays = c && !player && !still.matches;
   peeked = id;
   if (loop?.ready) tell('pauseVideo');
-  box.className = `peek${plays ? c.tall ? ' tall' : '' : ' bare'}`;
-  $('peek-text').innerHTML = `<b>${title(n)}</b>${touch.matches ? '' : `<span>${from(id)}</span>`}${plays ? `<span>Автор: ${c.by}</span>` : c ? '' : '<span>Ролика ще немає.</span>'}`;
-  box.hidden = touch.matches && !plays;
-  touch.matches ? box.scrollIntoView({block:'nearest', behavior:still.matches ? 'auto' : 'smooth'}) : place(id);
+  box.className = `peek${tapped ? ' tap' : ''}${plays ? c.tall ? ' tall' : '' : ' bare'}`;
+  $('peek-text').innerHTML = `<b>${title(n)}</b>${tapped ? '' : `<span>${from(id)}</span>`}${plays ? `${c.other ? '<span>У ролику місце чи спосіб кидка може відрізнятися.</span>' : ''}<span>Автор: ${c.by}</span>` : c ? '' : '<span>Ролика ще немає.</span>'}`;
+  box.hidden = tapped && !plays;
+  tapped ? box.scrollIntoView({block:'nearest', behavior:still.matches ? 'auto' : 'smooth'}) : place(id);
   if (plays) noLoop ? peekSay(BLOCKED) : runLoop(c);
 }
 function hidePeek(){
@@ -128,6 +141,7 @@ function place(id){
   box.style.top = `${y - base.top}px`;
 }
 
+let soon, aimed = null;   // the icon under the mouse and the timer that opens its window
 let map, plan, step, picked;   // picked: a grenade opened from the map or the list
 let side, all;                 // the list of grenades: which side it shows, and whether a phone shows all of it
 
@@ -230,6 +244,8 @@ function draw(){
   }
   $('over').innerHTML = map.sites.map(([n, x, y]) => `<circle class="site" cx="${x}" cy="${y}" r="4"/><text class="site-name" x="${x}" y="${y}">${n}</text>`).join('')
     + `<g class="${p.s}">${over}</g>` + labels(taken, lines);
+  if (aimed && !spot[aimed]){ clearTimeout(soon); aimed = null; }
+  if (peeked && !$('peek').classList.contains('tap')) spot[peeked] ? place(peeked) : hidePeek();   // the icon may have moved or gone
   showPick();
   $('board-say').textContent = picked ? `${map.name}. ${KIND[map.nades[picked][0]]} ${map.nades[picked][2]}. ${map.nades[picked][6]}.` : `Схема ${map.name}. ${p.t}, крок ${step + 1}: ${p.steps[step][0]}`;
 }
@@ -240,7 +256,7 @@ function showPick(){
   if (now === shown) return;
   shown = now;
   if (player && $('pick').contains(player)) stop();
-  if (touch.matches) picked && map.yt[picked] ? showPeek(picked) : hidePeek();   // no hover on a phone, so a tap opens the small window
+  if (tapped) picked && map.yt[picked] ? showPeek(picked) : hidePeek();   // no hover with a finger, so a tap opens the small window
   $('pick').innerHTML = picked ? `<div class="pick-row"><p><b>${title(map.nades[picked])}.</b> ${from(picked)}</p>${video(picked)}</div>` : '';
 }
 
@@ -338,17 +354,16 @@ const nearest = (e, least) => {
   return d <= Math.max(least, least * 6 / m.a) ? id : null;
 };
 $('board').addEventListener('click', e => { const id = nearest(e, 4); if (id) pick(id); });
-let soon, aimed = null;
 const aim = id => {
   if (id === aimed) return;
   aimed = id;
   clearTimeout(soon);
   soon = setTimeout(() => id ? showPeek(id) : hidePeek(), id && !peeked ? 160 : 60);   // crossing an icon on the way does not load a video
 };
-$('board').addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !touch.matches) aim(nearest(e, 2.6)); });
-$('board').addEventListener('pointerleave', () => { if (!touch.matches) aim(null); });
+$('board').addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { tapped = false; aim(nearest(e, 2.6)); } });
+$('board').addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') aim(null); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePeek(); });
-addEventListener('scroll', () => { if (!touch.matches){ hidePeek(); clearTimeout(soon); aimed = null; } }, {passive:true});
+addEventListener('scroll', () => { if (!$('peek').classList.contains('tap')){ hidePeek(); clearTimeout(soon); aimed = null; } }, {passive:true});
 $('sides').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showNades(b.dataset.side); });
 $('more').addEventListener('click', () => { showNades(side, true); $('nades').children[5]?.querySelector('button').focus({preventScroll:true}); });
 {

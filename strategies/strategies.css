@@ -17,7 +17,7 @@
 @media(hover:hover){.maps a:not([aria-current]):hover,.plans button:not([aria-pressed=true]):hover,.walk-nav button:not(:disabled):hover{border-color:currentColor;text-decoration:underline;text-decoration-thickness:2px}}
 
 .play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 clamp(28px,4vw,64px);margin-top:16px;align-items:start}
-.board{grid-column:1;grid-row:1/span 2;position:sticky;top:88px}   /* below the header, which sticks too */
+.board{grid-column:1;grid-row:1/span 2;position:sticky;top:88px;z-index:1}   /* below the header, which sticks too */
 .choose,.panel{grid-column:2}
 #board{display:block;width:100%;height:auto;max-height:max(420px,calc(100vh - 176px));scroll-margin-top:84px}
 .noscript{margin-top:20px;font-weight:700}
@@ -98,12 +98,9 @@
 .live .peek-frame p{visibility:hidden}
 .peek-text{margin:0;padding:10px 14px 12px;font-size:1rem;line-height:1.35}
 .peek-text b,.peek-text span{display:block}
-@media(hover:none){
-  .peek{position:relative;max-width:calc(100% - 4px);margin:12px 2px 0;scroll-margin:12px}
-  .peek.tall{display:flex;width:auto;max-width:440px}
-  .peek.tall[hidden]{display:none}
-  .tall .peek-frame{flex:none;width:200px;height:356px}
-}
+.peek.tap{position:relative;max-width:calc(100% - 4px);margin:12px 2px 0;scroll-margin:12px}
+.tap.tall:not([hidden]){display:flex;width:auto;max-width:440px}
+.tap.tall .peek-frame{flex:none;width:200px;height:356px}
 .player{padding:4px 0 20px}
 .nades .player{grid-column:1/-1}
 .pick .player{padding-top:14px}
