@@ -6,19 +6,19 @@ const TEXT = {
     colour: name => name,
     knife: (blade, handle) => `3D model of the prize: a plastic karambit replica with ${/^[aeiou]/i.test(blade) ? 'an' : 'a'} ${blade.toLowerCase()} blade and a ${handle.toLowerCase()} handle`,
     copied: 'Copied', byHand: 'Selected, copy it by hand',
-    took: (side, site) => `${side} took ${site}`, won: side => `${side} win`
+    planted: 'Bomb planted', defuse: 'Defusing', won: side => `${side} win`
   },
   de: {
     colour: name => ({Silver:'Silber', White:'Weiß', Black:'Schwarz', Red:'Rot', Orange:'Orange', Yellow:'Gelb', Green:'Grün', Teal:'Türkis', 'Light blue':'Hellblau', Lilac:'Flieder', Graphite:'Graphit', Grey:'Grau', Sand:'Sand', Olive:'Oliv', Navy:'Marineblau'})[name],
     knife: (blade, handle) => `3D-Modell des Preises: Karambit-Replik aus Kunststoff. Klinge: ${blade}, Griff: ${handle}`,
     copied: 'Kopiert', byHand: 'Markiert, bitte von Hand kopieren',
-    took: (side, site) => `${side} holen ${site}`, won: side => `${side} gewinnen`
+    planted: 'Bombe liegt', defuse: 'Wird entschärft', won: side => `${side} gewinnen`
   },
   uk: {
     colour: name => ({Silver:'Сріблястий', White:'Білий', Black:'Чорний', Red:'Червоний', Orange:'Помаранчевий', Yellow:'Жовтий', Green:'Зелений', Teal:'Бірюзовий', 'Light blue':'Блакитний', Lilac:'Бузковий', Graphite:'Графітовий', Grey:'Сірий', Sand:'Пісочний', Olive:'Оливковий', Navy:'Темно-синій'})[name],
     knife: (blade, handle) => `3D-модель призу: пластикова копія карамбіта. Колір леза: ${blade.toLowerCase()}, колір ручки: ${handle.toLowerCase()}`,
     copied: 'Скопійовано', byHand: 'Виділено, скопіюй вручну',
-    took: (side, site) => `${side} взяли ${site}`, won: side => `${side} перемогли`
+    planted: 'Бомбу встановлено', defuse: 'Знешкоджують', won: side => `${side} перемогли`
   }
 }[root.lang];
 const $ = id => document.getElementById(id);
@@ -201,14 +201,40 @@ shelf('handles', HANDLES, h => handle = h);
     k.setTransform(1,0,0,1,0,0); k.globalCompositeOperation = 'destination-in'; k.drawImage(m.mask, 0, 0);
     g.globalAlpha = show * .92; g.drawImage(m.o, m.x0 / dpr, m.y0 / dpr, m.o.width / dpr, m.o.height / dpr); g.globalAlpha = 1;
   }
-  /* Who took the site, and at the end who won the round: a tag that stands over the site */
+  /* The bomb: a ring fills while somebody plants or defuses it, then it blinks faster and faster until the blast */
+  function bomb({x, y, z, plant, defuse, blast}){
+    if (t < plant[1] || t > (blast || Infinity) || defuse && t > defuse[2]) return;
+    const b = a * big, px = X(x, y), py = Y(x, y, z), w = b * 2.6, h = b * 1.5, live = t > plant[2];
+    g.fillStyle = 'rgba(40,16,4,.45)'; g.beginPath(); g.ellipse(px, py + b * .2, w * .75, w * .36, 0, 0, 7); g.fill();
+    g.fillStyle = '#23262F'; g.beginPath(); g.roundRect(px - w / 2, py - h, w, h, b * .35); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, b * .25); g.stroke();
+    const beat = 1 - Math.min(.75, (t - plant[2]) / 10), k = (t - plant[2]) % beat / beat;
+    g.fillStyle = live && k < .4 ? '#FF3B2F' : '#6B1F1A'; g.beginPath(); g.arc(px, py - h / 2, b * .42, 0, 7); g.fill();
+    if (live){ g.globalAlpha = 1 - k; g.strokeStyle = '#FF3B2F'; g.beginPath(); g.ellipse(px, py, w * (.7 + k), w * (.7 + k) * V.SE, 0, 0, 7); g.stroke(); g.globalAlpha = 1; }
+  }
+  function busy({x, y, z, plant, defuse}){                   // the ring lies over smoke, so it can always be read
+    const now = t > plant[1] && t < plant[2] ? [plant, 't'] : defuse && t > defuse[1] && t < defuse[2] ? [defuse, 'c'] : null; if (!now) return;
+    const [[, from, to], side] = now, b = a * big, R = b * 4.4, px = X(x, y), py = Y(x, y, z) - b * .7;
+    g.lineWidth = b * 1.1; g.strokeStyle = 'rgba(11,13,18,.6)'; g.beginPath(); g.arc(px, py, R, 0, 7); g.stroke();
+    g.strokeStyle = '#fff'; g.lineWidth = b * 1.5; g.beginPath(); g.arc(px, py, R, -Math.PI / 2, -Math.PI / 2 + (t - from) / (to - from) * Math.PI * 2); g.stroke();
+    g.strokeStyle = TEAM[side][0]; g.lineWidth = b * .9; g.beginPath(); g.arc(px, py, R, -Math.PI / 2, -Math.PI / 2 + (t - from) / (to - from) * Math.PI * 2); g.stroke();
+  }
+  function blow({x, y, z, blast}){
+    const k = t - blast; if (!(k > 0 && k < 2.2)) return;
+    const px = X(x, y), py = Y(x, y, z + 3), R = a * 11 * ease(k / .45), puff = (col, r, fade) => { g.globalAlpha = Math.max(0, fade); g.fillStyle = col; for (const [dx, dy, s] of [[-.75,.2,.55],[.75,.25,.5],[-.35,-.45,.6],[.45,-.4,.55],[0,0,.75]]){ g.beginPath(); g.arc(px + dx * r, py + dy * r - k * a * 3, s * r, 0, 7); g.fill(); } };
+    puff('#5B5F6B', R * 1.15, (2.2 - k) / 1.4); puff('#FF7A2E', R, 1 - k / .9); puff('#FFD84A', R * .72, 1 - k / .6); puff('#fff', R * .4, 1 - k / .35);
+    g.globalAlpha = 1;
+  }
+  /* What just happened, on a tag over the site. A round is won as in the game: a side is wiped out, the bomb goes off, or it is defused */
   const FACE = getComputedStyle(document.body).fontFamily;
   function verdict(p, show){
-    const i = p.take.findLastIndex(k => t > k[0] + 1); if (i < 0) return;
-    const [t0, side] = p.take[i], last = i === p.take.length - 1, k = t - t0 - 1, fade = last ? show : Math.min(1, (2.8 - k) / .3);
-    if (fade <= 0) return;
-    const name = side === 't' ? 'T' : 'CT', text = last ? TEXT.won(name) : TEXT.took(name, p.site), size = Math.max(14, a * 3.1);
+    const {plant, defuse} = p.bomb, [end, winner] = p.win;
+    const news = [[plant[2], 't', TEXT.planted, plant[2] + 2.8], defuse && [defuse[1], 'c', TEXT.defuse, end], [end, winner, TEXT.won(winner === 't' ? 'T' : 'CT'), p.end]];
+    const now = news.filter(e => e && t > e[0]).pop(); if (!now) return;
+    const [t0, side, text, until] = now, last = t0 === end, k = t - t0, fade = last ? show : Math.min(1, (until - t) / .3); if (fade <= 0) return;
+    let size = Math.max(14, a * 3.1);
     const [x, y, q] = V.site[p.site], cx = X(x + q / 2, y + q / 2), foot = Y(x + q / 2, y + q / 2, ground(x + q / 2, y + q / 2)) - a * big * 8.5;
+    g.font = `800 ${size}px ${FACE}`;
+    if (p.site === 'A') size *= Math.min(1, (X(x, y) - a * 3 - 4) / (g.measureText(text).width + size * 2));   // on the narrowest phones the corner beside A is tight
     g.font = `800 ${size}px ${FACE}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = g.measureText(text).width + size * 1.5, h = size * 1.9, tip = size * .5;
     const beside = p.site === 'A';                           // A lies at the very top, so its tag stands in the empty corner to the left
@@ -266,6 +292,7 @@ shelf('handles', HANDLES, h => handle = h);
     }
     return true;
   }
+  const hands = (p, side, who) => { const job = side === 't' ? p.bomb.plant : p.bomb.defuse; return job && p[side][job[0]] === who && t > job[1] && t < job[2]; };   // busy with the bomb, not shooting
   const gap = (p, q) => Math.hypot(p.at[0]-q.at[0], p.at[1]-q.at[1]);
   function fight(){
     const p = PLAYS[n]; if (t < .8 || t > p.end - .6) return;
@@ -281,7 +308,7 @@ shelf('handles', HANDLES, h => handle = h);
     }
     for (const side of 'tc') for (const me of now[side]){
       const other = now[side === 't' ? 'c' : 't'], gun = guns.get(me.x) || {next:0, left:0};
-      if (t < gun.next) continue;
+      if (t < gun.next || hands(p, side, me.x)) continue;
       const near = other.find(o => o.x === gun.on && sees(me.at, o.at, true)) || other.filter(o => sees(me.at, o.at)).sort((m, k) => gap(m, me) - gap(k, me))[0];
       if (!near){ gun.next = t + .15; gun.left = 0; guns.set(me.x, gun); continue; }
       if (!gun.left) gun.left = 3 + (shotCount % 2);
@@ -322,12 +349,14 @@ shelf('handles', HANDLES, h => handle = h);
       if (t > x.out){ if (t - x.out < .6) rings.push([...where(x, x.out).slice(0, 3), t - x.out, TEAM[side][0]]); continue; }
       people.push([...where(x, t), side, show]);
     }
+    bomb(p.bomb);
     people.sort((x, y) => (x[1] - x[0]) - (y[1] - y[0])).forEach(player);
     M.palms.forEach(palm);
     shots.forEach(shot);
     rings.forEach(([x, y, z, k, col]) => { g.globalAlpha = 1 - k / .6; g.strokeStyle = col; g.lineWidth = a * .85; g.beginPath(); g.arc(X(x, y), Y(x, y, z + 3), a * (2 + k * 12), 0, 7); g.stroke(); g.globalAlpha = 1; });
     p.flash.forEach(([t0, x, y]) => { const k = (t - t0) / .45; if (k < 0 || k > 1) return; const px = X(x, y), py = Y(x, y, ground(x, y) + 6); g.globalAlpha = 1 - k; g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 16; i++){ const r = a * (i % 2 ? 2.5 : 9.5) * (.4 + k), w = i * Math.PI / 8; g.lineTo(px + Math.cos(w) * r, py + Math.sin(w) * r); } g.fill(); g.globalAlpha = 1; });
     smokes.forEach(smoke);
+    blow(p.bomb); busy(p.bomb);
     verdict(p, show);
   }
   function step(dt){
