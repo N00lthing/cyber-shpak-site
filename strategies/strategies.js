@@ -42,7 +42,7 @@ function play(button){
   player = document.createElement('div');
   player.className = 'player' + (c.tall ? ' tall' : '');
   player.innerHTML = `<div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${c.yt}?autoplay=1&playsinline=1&rel=0&hl=uk${c.start ? `&start=${c.start}&end=${c.end}` : ''}" title="Відео: ${KIND[n[0]]} ${n[2]}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-<p>${c.other ? 'Місце кидка у відео може відрізнятися від точки на схемі. ' : ''}Автор: ${c.by}. <a href="${watch}" target="_blank" rel="noopener">Відкрити на YouTube</a>${page ? ` або <a href="${page[1]}" target="_blank" rel="noopener noreferrer">сторінку розкидки на ${page[0]}</a>` : ''}.</p>`;
+<p>${c.other ? 'Місце чи спосіб кидка у відео може відрізнятися від тексту і схеми. ' : ''}Автор: ${c.by}. <a href="${watch}" target="_blank" rel="noopener">Відкрити на YouTube</a>${page ? ` або <a href="${page[1]}" target="_blank" rel="noopener noreferrer">сторінку розкидки на ${page[0]}</a>` : ''}.</p>`;
   button.parentElement.after(player);
   opener = button;
   button.setAttribute('aria-expanded', 'true');
@@ -56,8 +56,9 @@ document.addEventListener('securitypolicyviolation', e => {
 document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) play(b); });
 
 let map, plan, step, picked;   // picked: a grenade opened from the map or the list
+let side, all;                 // the list of grenades: which side it shows, and whether a phone shows all of it
 
-const from = id => { const n = map.nades[id]; return (n[5] ? n[5] + '.' : 'Точного місця гайди не дають, кидай з підходу.') + (n[7]?.endsWith('!') && !map.yt[id] ? ' Відео зняте до змін мапи, перевір у грі.' : ''); };
+const from = id => { const n = map.nades[id]; return (n[5] ? n[5] + '.' : map.yt[id] ? 'Звідки кидати, дивись у відео.' : 'Точного місця гайди не дають, кидай з підходу.') + (n[7]?.endsWith('!') && !map.yt[id] ? ' Відео зняте до змін мапи, перевір у грі.' : ''); };
 
 /* ---------- Board ---------- */
 const shape = (s, cls) => {
@@ -94,16 +95,35 @@ function flight(id){
   const [x, y] = spot[id], [u, v] = n[4];
   return `<path class="throw" d="M${u} ${v}Q${(x + u) / 2 + (y - v) * .12} ${(y + v) / 2 - (x - u) * .12} ${x} ${y}"/><circle class="stand" cx="${u}" cy="${v}" r="1"/>`;
 }
-function labels(taken){
+// A label moves a little when an icon or a route would cover it, and disappears only when every place around is taken.
+const NEAR = [[0, 0], [0, -1.3], [0, 1.3], [.5, 0], [-.5, 0], [0, -2.2], [0, 2.2], [.5, -1.3], [-.5, -1.3], [.5, 1.3], [-.5, 1.3]];
+function labels(taken, lines){
   const [, , w] = map.view, px = w / ($('board').clientWidth || 700), size = Math.min(13.5 * px, 3.6), out = [];
+  const [x0, y0, W, H] = map.view, hits = (box, list) => list.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1]);
   for (const [text, x, y] of map.labels){
-    const half = text.length * size * .29, box = [x - half, y - size * .6, x + half, y + size * .6];
-    if (taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
-    taken.push(box);
-    out.push(`<text class="label" x="${x}" y="${y}" font-size="${size.toFixed(2)}" stroke-width="${(size * .22).toFixed(2)}">${text}</text>`);
+    const half = text.length * size * .29;
+    const spots = NEAR.map(([dx, dy]) => [x + dx * half, y + dy * size]).map(([u, v]) => [u, v, [u - half, v - size * .6, u + half, v + size * .6]])
+      .filter(([, , b]) => b[0] >= x0 && b[1] >= y0 && b[2] <= x0 + W && b[3] <= y0 + H && !hits(b, taken));
+    const best = spots.find(([, , b]) => !hits(b, lines)) || spots[0];
+    if (!best) continue;
+    taken.push(best[2]);
+    out.push(`<text class="label" x="${best[0].toFixed(2)}" y="${best[1].toFixed(2)}" font-size="${size.toFixed(2)}" stroke-width="${(size * .22).toFixed(2)}">${text}</text>`);
   }
   return out.join('');
 }
+// Small boxes along a line, so that labels can keep off it.
+const along = points => {
+  const p = points.split(' ').map(a => a.split(',').map(Number)), out = [];
+  p.slice(1).forEach(([x, y], i) => {
+    const [u, v] = p[i], n = Math.ceil(Math.hypot(x - u, y - v));
+    for (let k = 0; k <= n; k++) out.push([u + (x - u) * k / n - .7, v + (y - v) * k / n - .7, u + (x - u) * k / n + .7, v + (y - v) * k / n + .7]);
+  });
+  return out;
+};
+const clear = ([x, y]) => {   // a player never covers the letter of a site
+  for (const [, u, v] of map.sites){ const d = Math.hypot(x - u, y - v) || .01; if (d < 5.6) return [u + (x - u) / d * 5.6, v + (y - v) / d * 5.6]; }
+  return [x, y];
+};
 function draw(){
   const p = map.plans[plan], around = (x, y, r) => [x - r, y - r, x + r, y + r];
   const taken = map.sites.map(([, x, y]) => around(x, y, 3));
@@ -114,11 +134,14 @@ function draw(){
   ids.forEach(id => taken.push(around(...spot[id], 2.6)));
   const rest = [...ids].filter(id => !now.includes(id));
   let over = '';
+  const lines = [];
   if (!picked){
     const paths = {past:'', now:''}, dots = {past:'', now:''};
     p.steps.slice(0, step + 1).forEach(([, , routes, men = []], i) => {
       const t = i === step ? 'now' : 'past';
       paths[t] += routes.map(arrow).join('');
+      routes.forEach(r => lines.push(...along(r)));
+      men = men.map(clear);
       dots[t] += men.map(([x, y]) => `<circle class="man" cx="${x}" cy="${y}" r="1.7"/>`).join('');
       men.forEach(([x, y]) => taken.push(around(x, y, 1.8)));
     });
@@ -129,7 +152,7 @@ function draw(){
   b.setAttribute('viewBox', map.view.join(' '));
   b.innerHTML = `<g>${map.floor.map(s => shape(s, 'wall')).join('')}</g><g>${map.floor.map(s => shape(s, 'floor')).join('')}${(map.rooms || []).map(s => shape(s, 'room')).join('')}${(map.walls || []).map(s => `<polyline class="line" points="${s}"/>`).join('')}</g>`
     + map.sites.map(([n, x, y]) => `<circle class="site" cx="${x}" cy="${y}" r="4"/><text class="site-name" x="${x}" y="${y}">${n}</text>`).join('')
-    + `<g class="${p.s}">${over}</g>` + labels(taken);
+    + `<g class="${p.s}">${over}</g>` + labels(taken, lines);
   showPick();
   $('board-say').textContent = picked ? `${map.name}. ${KIND[map.nades[picked][0]]} ${map.nades[picked][2]}. ${map.nades[picked][6]}.` : `Схема ${map.name}. ${p.t}, крок ${step + 1}: ${p.steps[step][0]}`;
 }
@@ -144,21 +167,44 @@ function showPick(){
 }
 
 /* ---------- Text ---------- */
+const icon = id => `<svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#${ICON[map.nades[id][0]]}"/></svg>`;
 function showPlan(){
   const p = map.plans[plan];
   [...$('plans').children].forEach((b, i) => b.setAttribute('aria-pressed', i === plan));
   $('when').textContent = p.w;
-  $('steps').innerHTML = p.steps.map(([t], i) => `<li><button type="button" data-step="${i}">${t}</button></li>`).join('');
+  if (side !== p.s) showNades(p.s);
+  $('steps').innerHTML = p.steps.map(([t, nades], i) => `<li><button type="button" data-step="${i}">${t}</button>${nades.length ? `<div class="use">${nades.map(id => `<button type="button" data-nade="${id}">${icon(id)}<span class="sr">${KIND[map.nades[id][0]]} </span>${map.nades[id][2]}</button>`).join('')}</div>` : ''}</li>`).join('');
   showStep();
 }
 function showStep(){
-  document.querySelectorAll('#steps button').forEach((b, i) => {
+  const last = map.plans[plan].steps.length;
+  $('count').textContent = picked ? 'Граната на схемі' : `Крок ${step + 1} з ${last}`;
+  document.querySelectorAll('#steps .use button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nade === picked));
+  document.querySelectorAll('#steps [data-step]').forEach((b, i) => {
+    b.parentElement.classList.toggle('on', i === step);
     i === step && !picked ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current');
     b.classList.toggle('later', i > step);
   });
   $('prev').disabled = step === 0;
-  $('next').disabled = step === map.plans[plan].steps.length - 1;
+  $('next').disabled = step === last - 1;
   draw();
+}
+function showNades(which, whole = false){
+  if (player && $('nades').contains(player)) stop();
+  side = which; all = whole;
+  const row = id => {
+    const n = map.nades[id];
+    return `<div class="nade-row"><button type="button" data-nade="${id}">${icon(id)}<span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${from(id)}</span></button>${video(id)}</div>`;
+  };
+  const ids = [...map.first, ...Object.keys(map.nades).filter(k => !map.first.includes(k))], of = s => ids.filter(k => map.nades[k][1] === s);
+  [...$('sides').children].forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.side === side);
+    b.textContent = `${b.dataset.side === 'T' ? 'Атака' : 'Захист'}: ${of(b.dataset.side).length}`;
+  });
+  $('nades').innerHTML = of(side).map(row).join('');
+  $('nades').classList.toggle('all', all);
+  $('more').hidden = all || of(side).length <= 5;
+  $('more').textContent = `Показати ще ${of(side).length - 5}`;
 }
 function showMap(){
   document.title = `${map.name}: стратегії CS2, Кібер-Шпак`;
@@ -171,13 +217,8 @@ function showMap(){
   $('map-about').textContent = map.about + (map.note ? ' ' + map.note : '');
   $('map-rate').textContent = map.ct ? `Захист виграє ${String(map.ct).replace('.', ',')}% раундів. Вибірка MetaBot: ${map.rounds.toLocaleString('uk')} раундів Premier і Competitive.` : 'Надійної статистики раундів для цієї мапи ще немає.';
   $('plans').innerHTML = map.plans.map((p, i) => `<button type="button" data-plan="${i}" class="${p.s.toLowerCase()}">${p.t}</button>`).join('');
-  const row = id => {
-    const n = map.nades[id];
-    return `<div class="nade-row"><button type="button" data-nade="${id}"><svg viewBox="-2.4 -2.4 4.8 4.8" aria-hidden="true"><use href="#${ICON[n[0]]}"/></svg><span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${from(id)}</span></button>${video(id)}</div>`;
-  };
-  const ids = [...map.first, ...Object.keys(map.nades).filter(k => !map.first.includes(k))];
+  side = null;   // showPlan fills the list for the side of the plan
   $('nades-title').textContent = `Гранати на ${map.name}`;
-  $('nades').innerHTML = [['T', 'Атака'], ['CT', 'Захист']].map(([s, t]) => `<div><h3>${t}</h3>${ids.filter(k => map.nades[k][1] === s).map(row).join('')}</div>`).join('');
   $('links').innerHTML = map.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('');
 }
 
@@ -202,16 +243,38 @@ $('plans').addEventListener('click', e => {
   route();
 });
 const go = i => { step = i; picked = null; showStep(); };
-$('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.step); });
+$('steps').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (!b.dataset.nade) return go(+b.dataset.step);
+  step = +b.closest('li').querySelector('[data-step]').dataset.step;
+  pick(b.dataset.nade);
+});
 $('prev').addEventListener('click', () => go(step - 1));
 $('next').addEventListener('click', () => go(step + 1));
 const pick = id => { picked = picked === id ? null : id; showStep(); };
-$('board').addEventListener('click', e => { const g = e.target.closest('[data-nade]'); if (g) pick(g.dataset.nade); });
+// The nearest icon within a finger's reach, so small icons on a phone are easy to hit.
+$('board').addEventListener('click', e => {
+  const b = $('board'), at = new DOMPoint(e.clientX, e.clientY).matrixTransform(b.getScreenCTM().inverse()), reach = Math.max(4, 24 / b.getScreenCTM().a);
+  const [id, d] = [...b.querySelectorAll('[data-nade]')].map(g => [g.dataset.nade, Math.hypot(spot[g.dataset.nade][0] - at.x, spot[g.dataset.nade][1] - at.y)]).sort((a, c) => a[1] - c[1])[0] || [];
+  if (id && d <= reach) pick(id);
+});
+$('sides').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showNades(b.dataset.side); });
+$('more').addEventListener('click', () => { showNades(side, true); $('nades').children[5]?.querySelector('button').focus({preventScroll:true}); });
+{
+  const b = $('copy');
+  b.hidden = !navigator.clipboard;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.previousElementSibling.innerText.trim().split(/\s*\n\s*/).join('; ')); b.textContent = 'Скопійовано'; }
+    catch { b.textContent = 'Не вдалося, скопіюй вручну'; }
+    setTimeout(() => { b.textContent = 'Скопіювати команди'; }, 2500);
+  });
+}
 $('nades').addEventListener('click', e => {
   const b = e.target.closest('button[data-nade]');
   if (!b) return;
   picked = b.dataset.nade; showStep();
-  $('board').scrollIntoView({block:'center'});
+  $('board').scrollIntoView({block:innerWidth > 640 ? 'center' : 'start'});
 });
 addEventListener('hashchange', route);
 let width = 0;

@@ -16,10 +16,13 @@
 .maps a[aria-current],.plans button[aria-pressed=true]{background:var(--cta);border-color:var(--cta);color:var(--cta-ink)}
 @media(hover:hover){.maps a:not([aria-current]):hover,.plans button:not([aria-pressed=true]):hover,.walk-nav button:not(:disabled):hover{border-color:currentColor;text-decoration:underline;text-decoration-thickness:2px}}
 
-.play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px clamp(28px,4vw,64px);margin-top:20px;align-items:start}
-.board{position:sticky;top:12px}
-#board{display:block;width:100%;height:auto;max-height:calc(100vh - 80px)}
-.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-size:1rem}
+.play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 clamp(28px,4vw,64px);margin-top:16px;align-items:start}
+.board{grid-column:1;grid-row:1/span 2;position:sticky;top:88px}   /* below the header, which sticks too */
+.choose,.panel{grid-column:2}
+#board{display:block;width:100%;height:auto;max-height:max(420px,calc(100vh - 176px));scroll-margin-top:84px}
+.noscript{margin-top:20px;font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:18px;font-size:1rem}
+.k-stand{fill:var(--floor);stroke:var(--label);stroke-width:.7}
 .key li{display:flex;align-items:center;gap:8px}
 .key svg{width:24px;height:24px}
 .key i{width:24px;height:5px;border-radius:3px}
@@ -46,11 +49,12 @@
 .past{opacity:.42}
 .n-smoke{fill:var(--smoke)}.n-fire{fill:var(--fire)}.n-flash{fill:var(--flash)}.n-ink{fill:#0B1033}
 
-.panel h2{font-size:clamp(1.7rem,2.6vw,2.4rem)!important}
+.choose h2{font-size:clamp(1.7rem,2.6vw,2.4rem)!important}
 .panel>p{margin-top:10px;max-width:34em}
+.panel .about{margin-top:18px}
 .rate{font-size:1rem;color:var(--soft)}
-.plans{display:grid;gap:8px;margin-top:20px}
-.plans button{justify-content:flex-start;gap:12px;border-radius:14px;text-align:left}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.plans button{justify-content:flex-start;gap:12px;padding:8px 14px;border-radius:14px;text-align:left}
 .plans button::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--t);box-shadow:0 0 0 2px var(--floor)}
 .plans button.ct::before{background:var(--ct)}
 .panel .when{margin-top:18px}
@@ -58,13 +62,23 @@
 .walk button{display:grid;grid-template-columns:1.8em 1fr;gap:8px;width:100%;padding:11px 0;border:0;border-top:1.5px solid var(--rule);background:none;color:inherit;font:400 1.06rem/1.45 var(--body);text-align:left;cursor:pointer;counter-increment:w}
 .walk button::before{content:counter(w);font:800 1.1rem/1.4 var(--display)}
 .walk button[aria-current]{font-weight:700}
-.walk .later{opacity:.72}
-.walk-nav{display:flex;gap:8px;margin-top:12px}
+.walk .later{opacity:.75}
+.use{display:none;flex-wrap:wrap;gap:8px;padding:0 0 14px calc(1.8em + 8px)}
+.on .use{display:flex}
+.walk .use button{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:44px;padding:4px 16px 4px 6px;border:1.5px solid currentColor;border-radius:999px;font-weight:700;font-size:1rem;counter-increment:none}
+.walk .use button::before{content:none}
+.use svg{width:30px;height:30px}
+.walk .use button[aria-pressed=true]{background:var(--cta);border-color:var(--cta);color:var(--cta-ink)}
+.walk-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.walk-nav span{font-weight:700}
 .walk-nav button:disabled{opacity:.4;cursor:default}
 
-.nades{--smoke:#C3CBE3;display:grid;grid-template-columns:1fr 1fr;gap:40px clamp(32px,5vw,80px);margin-top:36px}
-.nades h3{margin-bottom:8px}
-.nade-row{display:flex;align-items:center;gap:12px;border-top:1.5px solid color-mix(in oklab,var(--text) 25%,var(--paper))}
+.nades{--smoke:#C3CBE3;display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(32px,5vw,80px);margin-top:20px}
+.sides{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.sides button,.more,.copy{min-height:46px;padding:8px 20px;border:2px solid currentColor;border-radius:999px;background:none;color:inherit;font:700 1rem/1.2 var(--body);cursor:pointer}
+.sides button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.more{display:none;margin-top:20px}
+.nade-row{display:flex;align-items:center;align-content:center;gap:12px;border-top:1.5px solid color-mix(in oklab,var(--text) 25%,var(--paper))}
 .video{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 16px;border:1.5px solid currentColor;border-radius:999px;background:none;color:inherit;font:700 1rem/1.15 var(--body);text-decoration:none;cursor:pointer}
 .video svg{width:12px;height:12px;fill:currentColor}
 .video[aria-expanded=true] svg{display:none}
@@ -73,6 +87,7 @@
 .pick:empty{display:none}
 .pick-row p{flex:1 1 16em;margin:0}
 .player{padding:4px 0 20px}
+.nades .player{grid-column:1/-1}
 .pick .player{padding-top:14px}
 .frame{width:100%;max-width:720px;min-height:200px;aspect-ratio:16/9;background:#000}
 .tall .frame{max-width:320px;aspect-ratio:9/16}
@@ -94,19 +109,31 @@
 .practice li+li{margin-top:20px}
 .practice li b{display:block}
 .practice code{display:block;margin-top:10px;padding:14px 18px;border-radius:6px;background:var(--calm-card);font-size:1rem;overflow-wrap:anywhere}
+.copy{margin-top:12px}
 .practice .fine{grid-column:2;color:var(--calm-soft);font-size:1rem}
 
 @media(max-width:960px){
-  .play{grid-template-columns:minmax(0,1fr)}
-  .board{position:static}
+  .play{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .board,.choose,.panel{grid-column:1;grid-row:auto}
+  .board{position:static;margin-top:14px}
   #board{max-height:none}
+  .panel{margin-top:14px}
   .practice{grid-template-columns:minmax(0,1fr)}
   .practice .fine{grid-column:1}
 }
 @media(max-width:640px){
   .maps{margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter)}
   .nades{grid-template-columns:minmax(0,1fr)}
-  .walk-nav button{flex:1}
+  .nades:not(.all)>.nade-row:nth-of-type(n+6){display:none}
+  .more:not([hidden]){display:block;width:100%}
+  .sides button{flex:1}
+  .intro p{display:none}   /* the first screen is for the plan and the board */
+  .choose h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .maps{margin-top:12px}
+  .plans{margin-top:8px}
+  .plans button{font-size:.95rem;gap:9px;padding:6px 12px}
+  #board{scroll-margin-top:8px}
+  .practice code{padding:12px;font-size:.78rem}
   .last{padding-bottom:0}
   .key{gap:2px 16px}
 }
