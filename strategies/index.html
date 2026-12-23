@@ -10,7 +10,7 @@
 <meta property="og:title" content="Стратегії CS2: Кібер-Шпак">
 <meta property="og:description" content="Плани атаки й захисту на семи мапах, гранати на схемі та відео, звідки їх кидати.">
 <meta property="og:url" content="https://n00lthing.github.io/cyber-shpak-site/strategies/">
-<meta property="og:image" content="https://n00lthing.github.io/cyber-shpak-site/img/share-strategies.jpg?v=1">
+<meta property="og:image" content="https://n00lthing.github.io/cyber-shpak-site/img/share-strategies.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="uk_UA">
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&family=Unbounded:wght@500..900&display=swap">
 <script src="../assets/theme.js?v=6c1091bb"></script>
 <link rel="stylesheet" href="../assets/site.css?v=4751dcba">
-<link rel="stylesheet" href="strategies.css?v=5">
+<link rel="stylesheet" href="strategies.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Перейти до змісту</a>
@@ -48,7 +48,7 @@
   <div class="wrap">
     <div class="intro">
       <h1 id="title">Стратегії на мапах CS2</h1>
-      <p>Обери план і гортай кроки. Натисни на гранату, щоб побачити, звідки кидати, і відкрити відео.</p>
+      <p>Обери план і гортай кроки. Наведи на гранату на мапі або торкнись її, щоб побачити кидок.</p>
     </div>
     <nav class="maps" id="maps" aria-label="Мапа"></nav>
     <noscript><p class="noscript">Схеми й гранати малює JavaScript. Увімкни його в браузері, щоб побачити плани.</p></noscript>
@@ -59,6 +59,7 @@
       </div>
       <div class="board">
         <svg id="board" role="img" aria-labelledby="board-say"></svg>
+        <div class="peek" id="peek" hidden><div class="peek-frame" id="peek-frame"><p id="peek-wait"></p></div><p class="peek-text" id="peek-text"></p></div>
         <p id="board-say" class="sr" aria-live="polite"></p>
         <div class="walk-nav"><button type="button" id="prev">Назад</button><span id="count"></span><button type="button" id="next">Далі</button></div>
         <div class="pick" id="pick"></div>
@@ -104,7 +105,7 @@
       <li><b>Пройдіть план п’ятьма</b>Спершу без суперника, поки всі смоки не летітимуть одночасно.</li>
       <li><b>Перевірте гру після планту</b>З липня 2026 вибух бомби йде хвилею і не проходить крізь стіни, а смуга здоров’я наперед показує, скільки HP лишиться. Знайдіть місця, де можна перечекати вибух і зберегти зброю.</li>
     </ol>
-    <p class="fine">Схеми спрощені, тож місця на них приблизні. Плани зібрано з гайдів і звірено з оновленнями гри до 23 грудня 2026. Сезон Premier закінчується 11 січня, після нього пул мап може змінитися. Відео грають у програвачі YouTube і належать авторам, їхні імена вказано під роликами. Сторінки розкидок: <a href="https://dknades.com/en" target="_blank" rel="noopener noreferrer">DK Nades</a> і <a href="https://www.cs2util.com/" target="_blank" rel="noopener noreferrer">CS2Util</a>. Після оновлень CS2 перевіряй розкидки в грі.</p>
+    <p class="fine">Мапи намальовано за формою радара з гри, графіка наша, самі мапи належать Valve. Місця падіння гранат показано приблизно. Плани зібрано з гайдів і звірено з оновленнями гри до 23 грудня 2026. Сезон Premier закінчується 11 січня, після нього пул мап може змінитися. Відео грають у програвачі YouTube і належать авторам, їхні імена вказано під роликами. Сторінки розкидок: <a href="https://dknades.com/en" target="_blank" rel="noopener noreferrer">DK Nades</a> і <a href="https://www.cs2util.com/" target="_blank" rel="noopener noreferrer">CS2Util</a>. Після оновлень CS2 перевіряй розкидки в грі.</p>
   </div>
 </section>
 </main>
@@ -127,7 +128,8 @@
   <g id="i-flash"><circle r="2.1" class="n-flash"/><path d="M.3-1.35-.85.25H-.1L-.3 1.35.85-.25H.1z" class="n-ink"/></g>
 </defs></svg>
 
-<script src="maps.js?v=5"></script>
-<script src="strategies.js?v=5"></script>
+<script src="shapes.js?v=6"></script>
+<script src="maps.js?v=6"></script>
+<script src="strategies.js?v=6"></script>
 </body>
 </html>

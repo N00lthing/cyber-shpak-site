@@ -10,6 +10,7 @@ const AUTHOR = {CarWdxx1Xe8:'Refrag Guides', '0_klMH393qo':'austincs', f6juX7PLC
 for (const id of ['3jFrG4xqy_c', 'rKWeOfcTN44', 'u4iqihJis2k']) AUTHOR[id] = 'CS Tactics';
 for (const id of ['5gbIC3igve8', '6_WAimVYF0I', 'H9-LFlmPe4U', 'xPCYPKFG44E', 'xRT4CDm91Xs']) AUTHOR[id] = 'NartOutHere';
 for (const id of ['94OUjbRgGhU', '9QScYttD3OE', 'Skh6cMwNyCQ', 'bCuck5TrjyU', 'et6AZ5a5k3I', 'g1jYVHvj2w8', 'iOQgLsohcJU', 'mAiM0zMnfh4', 'z2OtECDTxFI']) AUTHOR[id] = 'Tigerr';
+const title = n => n[2].startsWith(KIND[n[0]]) ? n[2] : `${KIND[n[0]]}: ${n[2]}`;
 const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg>';
 const lineup = n => { const [site, url] = SITE[n[7][0]]; return [site, url(map.id, n[7].slice(2).replace('!', ''))]; };
 const clip = id => {
@@ -24,7 +25,7 @@ const video = id => {
   return `<a class="video" href="${url}" target="_blank" rel="noopener noreferrer">${PLAY}<span>На ${site}</span>${name}</a>`;
 };
 
-/* The player loads only after a click, and only one exists at a time. */
+/* The full player loads only after a click, and only one exists at a time. */
 let player, opener;
 function stop(){
   if (!player) return;
@@ -36,6 +37,7 @@ function stop(){
 function play(button){
   const again = button === opener;
   stop();
+  hidePeek();
   if (again) return;
   const id = button.dataset.play, n = map.nades[id], c = clip(id), page = n[7] && lineup(n);
   const watch = `https://www.youtube.com/watch?v=${c.yt}${c.start ? `&t=${c.start}s` : ''}`;
@@ -50,10 +52,81 @@ function play(button){
   player.scrollIntoView({block:'nearest'});
 }
 // Where the page is not allowed to embed YouTube (a preview, for example) the link stays.
+const BLOCKED = 'Тут вбудовані відео заблоковані, на сайті вони відтворюються.';
 document.addEventListener('securitypolicyviolation', e => {
-  if (player && e.effectiveDirective.startsWith('frame-src')) player.querySelector('.frame').outerHTML = '<p>Тут вбудовані відео заблоковані, на сайті вони відтворюються.</p>';
+  if (!e.effectiveDirective.startsWith('frame-src')) return;
+  if (loop){ loop.frame.remove(); loop = null; noLoop = true; peekSay(BLOCKED); }
+  if (player?.querySelector('.frame')) player.querySelector('.frame').outerHTML = `<p>${BLOCKED}</p>`;
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-play]'); if (b) play(b); });
+
+/* The small window at an icon: the throw plays without sound and starts again by itself, like a GIF.
+   It is YouTube's own player, steered with the messages of its IFrame API. It is made at the first use, then kept and paused. */
+const YT = 'https://www.youtube-nocookie.com', touch = matchMedia('(hover:none)'), still = matchMedia('(prefers-reduced-motion:reduce)');
+let loop, noLoop, peeked;   // loop: {frame, ready, start, end, yt}
+const tell = (func, ...args) => loop.frame.contentWindow.postMessage(JSON.stringify({event:'command', func, args, id:1, channel:'widget'}), YT);
+const again = () => { tell('seekTo', loop.start, true); tell('playVideo'); };
+const peekSay = text => { $('peek').classList.remove('live'); $('peek-wait').textContent = text; };
+function runLoop(c){
+  const start = +c.start || 0, end = +c.end || 0;
+  peekSay('Відео завантажується');
+  if (loop?.ready && loop.yt === c.yt && loop.start === start) again();
+  else if (loop?.ready){
+    Object.assign(loop, {yt:c.yt, start, end});
+    tell('loadVideoById', {videoId:c.yt, startSeconds:start});
+  } else {
+    loop?.frame.remove();
+    const frame = document.createElement('iframe');
+    frame.title = 'Кидок без звуку, по колу';
+    frame.tabIndex = -1;
+    frame.allow = 'autoplay; encrypted-media';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = `${YT}/embed/${c.yt}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&playsinline=1&rel=0&hl=uk&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&start=${start}`;
+    loop = {frame, yt:c.yt, start, end};
+    const mine = loop;
+    frame.addEventListener('load', () => mine.frame.contentWindow?.postMessage(JSON.stringify({event:'listening', id:1, channel:'widget'}), YT));
+    $('peek-frame').append(frame);
+  }
+}
+addEventListener('message', e => {
+  if (!loop || e.origin !== YT || e.source !== loop.frame.contentWindow) return;
+  let d;
+  try { d = JSON.parse(e.data); } catch { return; }
+  if (d.event === 'onReady'){ loop.ready = true; peeked ? tell('playVideo') : tell('pauseVideo'); }
+  if (d.event === 'onError' && peeked) peekSay('Відео не завантажилося');
+  const {playerState:state, currentTime:time} = d.info || {};
+  if (!peeked) return state === 1 && tell('pauseVideo');
+  if (state === 1) $('peek').classList.add('live');
+  if (state === 0 || loop.end && time >= loop.end) again();
+});
+function showPeek(id){
+  if (peeked === id) return;
+  const n = map.nades[id], c = map.yt[id] && clip(id), box = $('peek');
+  // While the full player is open, or when the visitor asked for less motion, the window has only the text.
+  const plays = c && !player && !still.matches;
+  peeked = id;
+  if (loop?.ready) tell('pauseVideo');
+  box.className = `peek${plays ? c.tall ? ' tall' : '' : ' bare'}`;
+  $('peek-text').innerHTML = `<b>${title(n)}</b>${touch.matches ? '' : `<span>${from(id)}</span>`}${plays ? `<span>Автор: ${c.by}</span>` : c ? '' : '<span>Ролика ще немає.</span>'}`;
+  box.hidden = touch.matches && !plays;
+  touch.matches ? box.scrollIntoView({block:'nearest', behavior:still.matches ? 'auto' : 'smooth'}) : place(id);
+  if (plays) noLoop ? peekSay(BLOCKED) : runLoop(c);
+}
+function hidePeek(){
+  if (!peeked) return;
+  peeked = null;
+  $('peek').hidden = true;
+  if (loop?.ready) tell('pauseVideo');
+}
+// Beside the icon, on the side with more room, and always inside the window.
+function place(id){
+  const box = $('peek'), b = $('board'), m = b.getScreenCTM(), at = new DOMPoint(...spot[id]).matrixTransform(m), gap = 3.4 * m.a, base = box.offsetParent.getBoundingClientRect();
+  const w = box.offsetWidth, h = box.offsetHeight, wide = document.documentElement.clientWidth;
+  const right = wide - at.x - gap - 8 >= w || wide - at.x > at.x;
+  const x = Math.min(Math.max(right ? at.x + gap : at.x - gap - w, 8), wide - w - 8), y = Math.max(Math.min(at.y - h / 2, innerHeight - h - 8), 88);
+  box.style.left = `${x - base.left}px`;
+  box.style.top = `${y - base.top}px`;
+}
 
 let map, plan, step, picked;   // picked: a grenade opened from the map or the list
 let side, all;                 // the list of grenades: which side it shows, and whether a phone shows all of it
@@ -61,10 +134,11 @@ let side, all;                 // the list of grenades: which side it shows, and
 const from = id => { const n = map.nades[id]; return (n[5] ? n[5] + '.' : map.yt[id] ? 'Звідки кидати, дивись у відео.' : 'Точного місця гайди не дають, кидай з підходу.') + (n[7]?.endsWith('!') && !map.yt[id] ? ' Відео зняте до змін мапи, перевір у грі.' : ''); };
 
 /* ---------- Board ---------- */
-const shape = (s, cls) => {
-  if (s.includes(' ')) return `<polygon class="${cls}" points="${s}"/>`;
-  const [x, y, w, h] = s.split(',');
-  return `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+// The outline comes from shapes.js in the 1024 pixels of the radar, the board counts in 100 units.
+const ground = () => {
+  const part = (l, [x, y] = [0, 0]) => `<g transform="translate(${x} ${y}) scale(${100 / 1024})"><path class="wall" d="${l.floor}"/>${['floor', 'mid', 'top', 'edge', 'box'].map(k => `<path class="${k}" d="${l[k]}"/>`).join('')}</g>`;
+  const all = SHAPES[map.id];
+  return part(all) + (all.low ? part(all.low, map.low) : '');
 };
 function arrow(points){
   const p = points.split(' ').map(a => a.split(',').map(Number)), [x, y] = p[p.length - 1], [u, v] = p[p.length - 2];
@@ -150,8 +224,11 @@ function draw(){
   over += now.map(flight).join('') + rest.map(id => mark(id, '')).join('') + now.map(id => mark(id, 'now')).join('');
   const b = $('board');
   b.setAttribute('viewBox', map.view.join(' '));
-  b.innerHTML = `<g>${map.floor.map(s => shape(s, 'wall')).join('')}</g><g>${map.floor.map(s => shape(s, 'floor')).join('')}${(map.rooms || []).map(s => shape(s, 'room')).join('')}${(map.walls || []).map(s => `<polyline class="line" points="${s}"/>`).join('')}</g>`
-    + map.sites.map(([n, x, y]) => `<circle class="site" cx="${x}" cy="${y}" r="4"/><text class="site-name" x="${x}" y="${y}">${n}</text>`).join('')
+  if (b.dataset.map !== map.id){   // the ground is drawn once for a map, only what lies on it changes with the steps
+    b.dataset.map = map.id;
+    b.innerHTML = `${ground()}<g id="over"></g>`;
+  }
+  $('over').innerHTML = map.sites.map(([n, x, y]) => `<circle class="site" cx="${x}" cy="${y}" r="4"/><text class="site-name" x="${x}" y="${y}">${n}</text>`).join('')
     + `<g class="${p.s}">${over}</g>` + labels(taken, lines);
   showPick();
   $('board-say').textContent = picked ? `${map.name}. ${KIND[map.nades[picked][0]]} ${map.nades[picked][2]}. ${map.nades[picked][6]}.` : `Схема ${map.name}. ${p.t}, крок ${step + 1}: ${p.steps[step][0]}`;
@@ -163,7 +240,8 @@ function showPick(){
   if (now === shown) return;
   shown = now;
   if (player && $('pick').contains(player)) stop();
-  $('pick').innerHTML = picked ? `<div class="pick-row"><p><b>${KIND[map.nades[picked][0]]}: ${map.nades[picked][2]}.</b> ${from(picked)}</p>${video(picked)}</div>` : '';
+  if (touch.matches) picked && map.yt[picked] ? showPeek(picked) : hidePeek();   // no hover on a phone, so a tap opens the small window
+  $('pick').innerHTML = picked ? `<div class="pick-row"><p><b>${title(map.nades[picked])}.</b> ${from(picked)}</p>${video(picked)}</div>` : '';
 }
 
 /* ---------- Text ---------- */
@@ -228,7 +306,7 @@ function route(){
   const found = MAPS.find(m => m.id === id);
   if (!found && map) return;   // an ordinary link inside the page
   const next = found || MAPS[0], changed = next !== map;
-  if (changed) stop();
+  if (changed) { stop(); hidePeek(); }
   map = next;
   plan = Math.min(Math.max((n || 1) - 1, 0), map.plans.length - 1);
   step = 0; picked = null;
@@ -254,11 +332,23 @@ $('prev').addEventListener('click', () => go(step - 1));
 $('next').addEventListener('click', () => go(step + 1));
 const pick = id => { picked = picked === id ? null : id; showStep(); };
 // The nearest icon within a finger's reach, so small icons on a phone are easy to hit.
-$('board').addEventListener('click', e => {
-  const b = $('board'), at = new DOMPoint(e.clientX, e.clientY).matrixTransform(b.getScreenCTM().inverse()), reach = Math.max(4, 24 / b.getScreenCTM().a);
-  const [id, d] = [...b.querySelectorAll('[data-nade]')].map(g => [g.dataset.nade, Math.hypot(spot[g.dataset.nade][0] - at.x, spot[g.dataset.nade][1] - at.y)]).sort((a, c) => a[1] - c[1])[0] || [];
-  if (id && d <= reach) pick(id);
-});
+const nearest = (e, least) => {
+  const b = $('board'), m = b.getScreenCTM(), at = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  const [id, d] = [...b.querySelectorAll('[data-nade]')].map(({dataset:{nade}}) => [nade, Math.hypot(spot[nade][0] - at.x, spot[nade][1] - at.y)]).sort((a, c) => a[1] - c[1])[0] || [];
+  return d <= Math.max(least, least * 6 / m.a) ? id : null;
+};
+$('board').addEventListener('click', e => { const id = nearest(e, 4); if (id) pick(id); });
+let soon, aimed = null;
+const aim = id => {
+  if (id === aimed) return;
+  aimed = id;
+  clearTimeout(soon);
+  soon = setTimeout(() => id ? showPeek(id) : hidePeek(), id && !peeked ? 160 : 60);   // crossing an icon on the way does not load a video
+};
+$('board').addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !touch.matches) aim(nearest(e, 2.6)); });
+$('board').addEventListener('pointerleave', () => { if (!touch.matches) aim(null); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePeek(); });
+addEventListener('scroll', () => { if (!touch.matches){ hidePeek(); clearTimeout(soon); aimed = null; } }, {passive:true});
 $('sides').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showNades(b.dataset.side); });
 $('more').addEventListener('click', () => { showNades(side, true); $('nades').children[5]?.querySelector('button').focus({preventScroll:true}); });
 {
