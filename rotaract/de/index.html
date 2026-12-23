@@ -25,12 +25,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&family=Hanken+Grotesk:wght@400..800&display=swap">
 <script src="../../assets/lang.js?v=2df8bde2"></script>
 <script src="../../assets/theme.js?v=6c1091bb"></script>
-<link rel="stylesheet" href="../../assets/site.css?v=0bdd10db">
+<link rel="stylesheet" href="../../assets/site.css?v=67512901">
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
-<header class="head on-field" id="top">
+<header class="head on-field">
   <div class="wrap">
     <a class="logo" href="#top">
       <img src="../../img/cyber-shpak-logo.svg" width="154" height="64" alt="Cyber Shpak">
@@ -48,6 +48,7 @@
     </nav>
     <details class="lang"><summary aria-label="Sprache: DE">DE</summary><div><a href="../?lang=uk" hreflang="uk" lang="uk" data-lang="uk">Українська</a><a href="./" hreflang="de" lang="de" data-lang="de" aria-current="true">Deutsch</a><a href="../en/" hreflang="en" lang="en" data-lang="en">English</a></div></details>
     <button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Dunkles Design" title="Schaltet sich abends von selbst ein"><i></i><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></button>
+    <a class="btn reg quiet" id="reg" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Anmelden</a>
     <button type="button" class="menu" id="menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Menü</button>
     </div>
   </div>
@@ -58,7 +59,7 @@
 <section class="hero on-field" aria-label="Das Turnier im Überblick">
   <div class="hero-top">
   <div class="wrap hero-grid">
-    <h1>CS2-Turnier für den guten Zweck von <em>Kharkiv Shpak</em></h1>
+    <h1>CS2-Charity-Turnier <em>für Rotaract Clubs</em></h1>
     <dl class="facts">
       <div><dt>Spieltage</dt><dd>5.–6. Januar 2027</dd></div>
       <div><dt>Anmeldung</dt><dd>bis 3. Januar</dd></div>
@@ -67,10 +68,9 @@
       <div><dt>Team</dt><dd>5 Spieler, max. 1 Ersatz</dd></div>
     </dl>
     <div class="pitch">
-      <p><b>Für Rotaract Clubs und ihre Freunde.</b> <span class="wide-only">Trommelt euer Fünfer-Squad zusammen und zockt für euren Club. </span>Wir sammeln Geld für medizinische Geräte für Krankenhäuser in der Ukraine. Spenden ist freiwillig.</p>
+      <p>Gastgeber ist der Rotaract Club Kharkiv Shpak. Freunde von außerhalb sind auch willkommen. Wir sammeln für medizinische Geräte für Krankenhäuser in der Ukraine, Spenden ist freiwillig.</p>
       <div class="links">
         <a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Team anmelden</a>
-        <a class="wide-only" href="#charity">Wohin die Spenden gehen</a>
       </div>
       <p class="solo">Kein volles Squad? Meldet euch solo an, wir packen euch in ein Mix-Team.</p>
     </div>
@@ -78,23 +78,6 @@
   <div class="arena" id="arena">
     <canvas id="round" role="img" aria-label="Animierte Miniatur der Karte Dust 2: Zwei Fünferteams spielen Angriffe und Rückeroberungen auf den Punkten A und B."></canvas>
   </div>
-  </div>
-</section>
-
-<section class="prize on-field" aria-labelledby="prize-title">
-  <div class="wrap prize-grid">
-    <div class="prize-text">
-      <h2 id="prize-title">Der Preis: ein Messer aus dem 3D&#8209;Drucker, in Originalgröße</h2>
-      <p class="lead">Eins für jeden der 5 Gewinner. Kein Ingame-Skin, sondern eine Replik aus Kunststoff für die Hand.</p>
-    </div>
-    <div class="stage" id="stage"><img id="poster" src="../../img/knife-silver.webp" width="1230" height="650" loading="lazy" alt="3D-Modell des Preises: Karambit-Replik aus Kunststoff. Klinge: Silber, Griff: Schwarz"></div>
-  </div>
-  <div class="shelf">
-    <div class="wrap">
-      <p><b>Farben ausprobieren</b>Zieht am Messer, um es zu drehen.</p>
-      <fieldset id="blades" hidden><legend>Klinge: <output id="blade-name">Silber</output></legend><div class="spools" style="--n:5;--m:5"></div></fieldset>
-      <fieldset id="handles" hidden><legend>Griff: <output id="handle-name">Schwarz</output></legend><div class="spools" style="--n:6;--m:6"></div></fieldset>
-    </div>
   </div>
 </section>
 
@@ -127,10 +110,26 @@
   </div>
 </section>
 
-<section class="band prizes" id="prizes">
+<section class="prize on-field" id="prizes" aria-labelledby="prize-title">
+  <div class="wrap prize-grid">
+    <div class="prize-text">
+      <h2 id="prize-title">Holt den Sieg, und jeder von euch kriegt ein Messer</h2>
+      <p class="lead">Jeder Gewinner wählt Modell, Klingenfarbe und Grifffarbe. Es ist eine Replik aus Kunststoff in Originalgröße, aus dem 3D-Drucker, kein Ingame-Skin.</p>
+    </div>
+    <div class="stage" id="stage"><img id="poster" src="../../img/knife-silver.webp" width="1230" height="650" loading="lazy" alt="3D-Modell des Preises: Karambit-Replik aus Kunststoff. Klinge: Silber, Griff: Schwarz"></div>
+  </div>
+  <div class="shelf">
+    <div class="wrap">
+      <p><b>Farben ausprobieren</b>Zieht am Messer, um es zu drehen.</p>
+      <fieldset id="blades" hidden><legend>Klinge: <output id="blade-name">Silber</output></legend><div class="spools" style="--n:5;--m:5"></div></fieldset>
+      <fieldset id="handles" hidden><legend>Griff: <output id="handle-name">Schwarz</output></legend><div class="spools" style="--n:6;--m:6"></div></fieldset>
+    </div>
+  </div>
+</section>
+
+<section class="band prizes" aria-labelledby="models-title">
   <div class="wrap">
-    <h2>Holt den Sieg, und jeder von euch kriegt ein Messer</h2>
-    <p class="lead">Jeder Gewinner wählt sein Lieblingsmesser aus CS2 und die Farben von Klinge und Griff.<span class="wide-only"> Diese fünf sind Beispiele. Wir drucken es in Originalgröße aus Kunststoff, jede Farbe mit eigenem Filament.</span></p>
+    <div class="others"><h3 id="models-title">Nicht nur das Karambit</h3><p>Ein paar Beispiele für Modelle und Farben. Jede Farbe wird mit eigenem Filament gedruckt.</p></div>
     <ul class="rack" tabindex="0" aria-label="Beispiele für die Messer">
       <li style="--day:#9CCBFF;--day-ink:#0B1E5B;--night:#1E3A3F;--night-ink:#F2F4F8"><img src="../../img/prize-karambit.webp" width="640" height="1493" alt="" loading="lazy"><b>Karambit</b>Orange, Griff Graphit</li>
       <li style="--day:#6A1B6B;--day-ink:#FFFFFF;--night:#5A2A14;--night-ink:#F2F4F8"><img src="../../img/prize-butterfly.webp" width="640" height="1493" alt="" loading="lazy"><b>Butterfly</b>Türkis, Griff Grau</li>
@@ -317,6 +316,6 @@
 <div class="pin off" id="pin"><a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Team anmelden</a></div>
 
 <script src="../../assets/dust2.js?v=6551410b"></script>
-<script src="../../assets/site.js?v=8e28a89b" onerror="document.documentElement.classList.remove('js','has-menu')"></script>
+<script src="../../assets/site.js?v=e01a8e87" onerror="document.documentElement.classList.remove('js','has-menu')"></script>
 </body>
 </html>

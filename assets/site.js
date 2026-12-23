@@ -426,6 +426,7 @@ if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => {
     es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target));
     $('pin').classList.toggle('off', seen.size > 0);
+    $('reg').classList.toggle('quiet', seen.size > 0);
   });
   document.querySelectorAll('main .btn[href*="docs.google.com/forms"], footer .btn').forEach(x => io.observe(x));
 }
