@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..125,500..900&family=Hanken+Grotesk:wght@400..800&display=swap">
 <script src="../../assets/lang.js?v=2df8bde2"></script>
 <script src="../../assets/theme.js?v=6c1091bb"></script>
-<link rel="stylesheet" href="../../assets/site.css?v=b5a935cd">
+<link rel="stylesheet" href="../../assets/site.css?v=b5582449">
 </head>
 <body id="top">
 <a class="skip" href="#main">Zum Inhalt springen</a>
@@ -248,26 +248,29 @@
       <p>Teilt den Link mit eurem Club. Nach dem Turnier veröffentlichen wir, wie viel zusammengekommen ist.</p>
       <div class="links"><a class="btn" href="https://send.monobank.ua/jar/qzAqZNYw6" target="_blank" rel="noopener">Mit Karte spenden</a><a href="https://healthcare.prytulafoundation.org/?lang=en#support" target="_blank" rel="noopener">Auf der Website der Stiftung spenden</a></div>
     </div>
-    <div class="ways">
-    <div class="bank jar">
-      <h3>Mit Karte spenden (monobank)</h3>
-      <dl>
-        <div><dt>Empfänger</dt><dd>Serhiy Prytula Humanitarian Foundation</dd></div>
-        <div><dt>Karten aus dem Ausland</dt><dd>Umrechnung in Hrywnja (UAH), bis zu 29.999 UAH pro Spende</dd></div>
-        <div><dt>Spendenlink</dt><dd class="iban"><a href="https://send.monobank.ua/jar/qzAqZNYw6" target="_blank" rel="noopener" data-copy="https://send.monobank.ua/jar/qzAqZNYw6">send.monobank.ua/jar/qzAqZNYw6</a><button type="button" class="copy" aria-label="Spendenlink kopieren">Kopieren</button><span role="status"></span></dd></div>
-      </dl>
-      <figure><img class="qr" src="../../img/qr-monobank.svg?v=qzAqZNYw6" width="196" height="196" alt="QR-Code zum Spendenlink" loading="lazy"><figcaption>Mit dem Handy scannen</figcaption></figure>
-    </div>
-    <div class="bank" id="swift">
-      <h3>Banküberweisung (SWIFT) für größere Beträge</h3>
-      <dl>
-        <div><dt>Empfänger</dt><dd>Serhiy Prytula Humanitarian Foundation</dd></div>
-        <div><dt>Bank des Empfängers</dt><dd>JSB «UKRGASBANK»</dd></div>
-        <div><dt>SWIFT-Code</dt><dd>UGASUAUK</dd></div>
-        <div><dt>Verwendungszweck</dt><dd>Charitable donation for mobile healthcare</dd></div>
-        <div><dt>Konto (IBAN) für USD, EUR, PLN, GBP, CZK, CAD, CNY, CHF, JPY</dt><dd class="iban"><span data-copy="UA153204780000026004924942305">UA15 3204 7800 0002 6004 9249 4230 5</span><button type="button" class="copy" aria-label="IBAN kopieren">Kopieren</button><span role="status"></span></dd></div>
-      </dl>
-    </div>
+    <div class="bank ways">
+      <fieldset class="either">
+        <legend>Wie ihr spenden könnt</legend>
+        <label><input type="radio" name="way" checked><span><b>Karte</b> monobank</span></label>
+        <label><input type="radio" name="way" id="way-swift"><span><b>SWIFT</b> größere Beträge</span></label>
+      </fieldset>
+      <div class="jar">
+        <dl>
+          <div><dt>Empfänger</dt><dd>Serhiy Prytula Humanitarian Foundation</dd></div>
+          <div><dt>Karten aus dem Ausland</dt><dd>Umrechnung in Hrywnja (UAH), bis zu 29.999 UAH pro Spende</dd></div>
+          <div><dt>Spendenlink</dt><dd class="iban"><a href="https://send.monobank.ua/jar/qzAqZNYw6" target="_blank" rel="noopener" data-copy="https://send.monobank.ua/jar/qzAqZNYw6">send.monobank.ua/jar/qzAqZNYw6</a><button type="button" class="copy" aria-label="Spendenlink kopieren">Kopieren</button><span role="status"></span></dd></div>
+        </dl>
+        <figure><img class="qr" src="../../img/qr-monobank.svg?v=qzAqZNYw6" width="196" height="196" alt="QR-Code zum Spendenlink" loading="lazy"><figcaption>Mit dem Handy scannen</figcaption></figure>
+      </div>
+      <div class="swift">
+        <dl>
+          <div><dt>Empfänger</dt><dd>Serhiy Prytula Humanitarian Foundation</dd></div>
+          <div><dt>Bank des Empfängers</dt><dd>JSB «UKRGASBANK»</dd></div>
+          <div><dt>SWIFT-Code</dt><dd>UGASUAUK</dd></div>
+          <div><dt>Verwendungszweck</dt><dd>Charitable donation for mobile healthcare</dd></div>
+          <div><dt>Konto (IBAN) für USD, EUR, PLN, GBP, CZK, CAD, CNY, CHF, JPY</dt><dd class="iban"><span data-copy="UA153204780000026004924942305">UA15 3204 7800 0002 6004 9249 4230 5</span><button type="button" class="copy" aria-label="IBAN kopieren">Kopieren</button><span role="status"></span></dd></div>
+        </dl>
+      </div>
     </div>
   </div></div>
 </section>
@@ -327,6 +330,6 @@
 <div class="pin off" id="pin"><a class="btn" href="https://docs.google.com/forms/d/1GBsxFIcx2cV00ZjcZClBLp8SY1fxRWd2DBfEwkhvwQU/viewform" target="_blank" rel="noopener">Team anmelden</a></div>
 
 <script src="../../assets/dust2.js?v=6551410b"></script>
-<script src="../../assets/site.js?v=d366d78c" onerror="document.documentElement.classList.remove('js','has-menu')"></script>
+<script src="../../assets/site.js?v=431541dd" onerror="document.documentElement.classList.remove('js','has-menu')"></script>
 </body>
 </html>

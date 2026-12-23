@@ -440,3 +440,10 @@ document.querySelectorAll('.iban').forEach(row => {
     navigator.clipboard.writeText(n.dataset.copy).then(() => { said.textContent = TEXT.copied; setTimeout(() => said.textContent = '', 1600); }, pick);
   });
 });
+
+/* ---------- A link to #swift opens the SWIFT details ---------- */
+if ($('way-swift')) {
+  const open = () => { if (location.hash === '#swift') { $('way-swift').checked = true; $('entry').scrollIntoView(); } };
+  addEventListener('hashchange', open);
+  open();
+}

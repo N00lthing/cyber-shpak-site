@@ -449,8 +449,17 @@ h1 em{font-style:normal;color:var(--accent)}
 .motto em{display:block}
 @media(max-width:960px){:lang(uk) h1.motto{font-size:10.4vw}}
 
-/* ---------- Monobank jar; the English and German pages show SWIFT details under it ---------- */
-.ways{display:grid;gap:20px;min-width:0}
+/* ---------- Monobank jar; the English and German pages switch between it and SWIFT details ---------- */
+.ways{min-width:0;align-self:start}
+.ways:not(:has(#way-swift:checked)) .swift,.ways:has(#way-swift:checked) .jar{display:none}
+.either{display:grid;grid-template-columns:1fr 1fr;margin:0 0 20px;padding:4px;border:2px solid var(--calm-line);border-radius:999px}
+.either legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.either label{position:relative;cursor:pointer}
+.either input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.either span{display:grid;align-content:center;height:100%;padding:8px 10px;border-radius:999px;text-align:center;font-size:1rem;line-height:1.25;color:var(--calm-soft)}
+.either b{display:block;font-size:1.1rem;color:var(--calm-text)}
+.either input:checked+span,.either input:checked+span b{background:var(--calm-btn);color:var(--calm-btn-ink)}
+.either input:focus-visible+span{outline:3px solid var(--calm-text);outline-offset:5px}
 .jar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px clamp(20px,3vw,44px);align-items:start}
 .jar h3{grid-column:1/-1}
 .jar dl{margin-top:0}
