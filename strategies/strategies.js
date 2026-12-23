@@ -192,9 +192,9 @@ function showStep(){
 function showNades(which, whole = false){
   if (player && $('nades').contains(player)) stop();
   side = which; all = whole;
-  const row = id => {
+  const row = (id, i) => {
     const n = map.nades[id];
-    return `<div class="nade-row"><button type="button" data-nade="${id}">${icon(id)}<span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${from(id)}</span></button>${video(id)}</div>`;
+    return `<div class="nade-row${i > 4 ? ' extra' : ''}"><button type="button" data-nade="${id}">${icon(id)}<span><b>${n[2]}</b>${map.first.includes(id) ? '<em>Вчи першою</em>' : ''}<span>${n[6]}.</span></span><span class="from">${from(id)}</span></button>${video(id)}</div>`;
   };
   const ids = [...map.first, ...Object.keys(map.nades).filter(k => !map.first.includes(k))], of = s => ids.filter(k => map.nades[k][1] === s);
   [...$('sides').children].forEach(b => {

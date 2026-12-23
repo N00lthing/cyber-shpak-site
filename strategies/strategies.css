@@ -124,7 +124,7 @@
 @media(max-width:640px){
   .maps{margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter)}
   .nades{grid-template-columns:minmax(0,1fr)}
-  .nades:not(.all)>.nade-row:nth-of-type(n+6){display:none}
+  .nades:not(.all)>.extra{display:none}
   .more:not([hidden]){display:block;width:100%}
   .sides button{flex:1}
   .intro p{display:none}   /* the first screen is for the plan and the board */
