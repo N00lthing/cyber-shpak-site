@@ -430,12 +430,12 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('main .btn[href*="docs.google.com/forms"], footer .btn').forEach(x => io.observe(x));
 }
 
-/* ---------- Copy IBAN ---------- */
-(function(){
-  const n = $('iban'), said = $('iban-said');
+/* ---------- Copy the IBAN or the jar link ---------- */
+document.querySelectorAll('.iban').forEach(row => {
+  const n = row.querySelector('[data-copy]'), said = row.querySelector('[role=status]');
   const pick = () => { getSelection().selectAllChildren(n); said.textContent = TEXT.byHand; };
-  $('iban-copy').addEventListener('click', () => {
+  row.querySelector('.copy').addEventListener('click', () => {
     if (!navigator.clipboard) return pick();
-    navigator.clipboard.writeText(n.dataset.copy || n.textContent).then(() => { said.textContent = TEXT.copied; setTimeout(() => said.textContent = '', 1600); }, pick);
+    navigator.clipboard.writeText(n.dataset.copy).then(() => { said.textContent = TEXT.copied; setTimeout(() => said.textContent = '', 1600); }, pick);
   });
-})();
+});

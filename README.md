@@ -6,8 +6,8 @@
 | --- | --- | --- | --- |
 | `/` | усі гравці | українська | банка monobank |
 | `/rotaract/` | ротаракт-клуби | українська, а з-за кордону сама відкриває одну з двох нижче | банка monobank |
-| `/rotaract/de/` | ротаракт-клуби | німецька | картка або SWIFT |
-| `/rotaract/en/` | ротаракт-клуби | англійська | картка або SWIFT |
+| `/rotaract/de/` | ротаракт-клуби | німецька | банка monobank, нижче SWIFT |
+| `/rotaract/en/` | ротаракт-клуби | англійська | банка monobank, нижче SWIFT |
 | `/en/` | стара адреса з листів та Instagram | веде на `/rotaract/` | |
 
 Сторінка `/strategies/` (стратегії та гранати на семи мапах CS2) поки живе лише в гілці `claude/cs2-strategies`. Мапи, плани й гранати описані в `strategies/maps.js`, формат пояснено на початку файлу.
@@ -47,7 +47,16 @@ python3 -m http.server 8000
 | `assets/dust2.js` | маршрути гравців, висоти й видимість на карті |
 | `img/dust2.webp`, `img/dust2-night.webp` | карта вдень і вночі |
 | `assets/knife3d.js`, `assets/karambit.glb` | 3D-ніж із вибором кольорів |
-| `img/qr-monobank.svg` | QR-код банки; якщо банка зміниться, треба зробити новий |
+| `img/qr-monobank.svg` | QR-код банки, його малює `tools/set-jar.py` |
+
+## Замінити банку
+
+Одна команда міняє посилання на всіх сторінках і малює новий QR-код:
+
+```
+pip install segno
+python3 tools/set-jar.py https://send.monobank.ua/jar/НОВА_БАНКА
+```
 
 ## Після зміни стилів чи коду
 

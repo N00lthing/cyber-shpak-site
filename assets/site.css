@@ -270,10 +270,10 @@ th:first-child{text-align:left}
 .bank dt{font-size:1rem;color:var(--calm-soft);line-height:1.4}
 .bank dd{font-weight:700;font-size:1.1rem}
 .iban{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
-#iban{overflow-wrap:anywhere}
+.iban [data-copy]{overflow-wrap:anywhere}
 .copy{min-height:44px;padding:0 20px;border:2px solid var(--calm-text);border-radius:999px;background:none;color:inherit;font:700 1rem var(--body);cursor:pointer}
 .copy:hover{background:var(--calm-text);color:var(--calm)}
-#iban-said{font-weight:500;font-size:1rem}
+.iban [role=status]{font-weight:500;font-size:1rem}
 
 /* ---------- Organisers, FAQ ---------- */
 .orgs{display:grid;grid-template-columns:1fr 1fr;gap:48px clamp(40px,6vw,104px);margin-top:52px}
@@ -446,7 +446,8 @@ h1 em{font-style:normal;color:var(--accent)}
 .motto em{display:block}
 @media(max-width:960px){:lang(uk) h1.motto{font-size:10.4vw}}
 
-/* ---------- Monobank jar on the Ukrainian pages ---------- */
+/* ---------- Monobank jar; the English and German pages show SWIFT details under it ---------- */
+.ways{display:grid;gap:20px;min-width:0}
 .jar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px clamp(20px,3vw,44px);align-items:start}
 .jar h3{grid-column:1/-1}
 .jar dl{margin-top:0}
